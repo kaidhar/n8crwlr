@@ -1,0 +1,377 @@
+{
+  "name": "Conditional Sub-workflow Branching",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "order-type",
+              "name": "orderType",
+              "value": "={{ $json.type || 'standard' }}",
+              "type": "string"
+            },
+            {
+              "id": "order-value",
+              "name": "orderValue",
+              "value": "={{ $json.total || 100 }}",
+              "type": "number"
+            },
+            {
+              "id": "customer-tier",
+              "name": "customerTier",
+              "value": "={{ $json.customerTier || 'basic' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "extract-order-data",
+      "name": "Extract Order Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [450, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false
+          },
+          "conditions": [
+            {
+              "id": "urgent",
+              "leftValue": "={{ $json.orderType }}",
+              "rightValue": "urgent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "express",
+              "leftValue": "={{ $json.orderType }}",
+              "rightValue": "express",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "check-order-type",
+      "name": "Check Order Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [650, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.orderValue }}",
+              "value2": 1000,
+              "operation": "largerEqual"
+            }
+          ]
+        }
+      },
+      "id": "check-high-value",
+      "name": "Check High Value",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "={{ $parameter.urgentProcessingWorkflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": true,
+        "options": {
+          "onError": "continueRegularOutput"
+        }
+      },
+      "id": "urgent-processing",
+      "name": "Urgent Order Processing",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [850, 200],
+      "notes": "For urgent/express orders.\nUses priority processing sub-workflow with:\n- Immediate fulfillment check\n- Express shipping calculation\n- Priority queue placement"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "={{ $parameter.highValueWorkflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": true,
+        "options": {
+          "onError": "continueRegularOutput"
+        }
+      },
+      "id": "high-value-processing",
+      "name": "High Value Processing",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [1050, 250],
+      "notes": "For orders >= $1000.\nSpecial handling:\n- Fraud check\n- Executive approval\n- Premium packaging\n- Personal account manager notification"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "={{ $parameter.standardWorkflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": true,
+        "options": {}
+      },
+      "id": "standard-processing",
+      "name": "Standard Processing",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [1050, 350],
+      "notes": "Standard order processing.\nRegular fulfillment workflow."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.customerTier }}",
+              "value2": "premium",
+              "operation": "equals"
+            },
+            {
+              "value1": "={{ $json.customerTier }}",
+              "value2": "vip",
+              "operation": "equals"
+            }
+          ],
+          "combinator": "or"
+        }
+      },
+      "id": "check-premium-customer",
+      "name": "Check Premium Customer",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [850, 500]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "={{ $parameter.premiumServiceWorkflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": true,
+        "options": {}
+      },
+      "id": "premium-service",
+      "name": "Premium Customer Service",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [1050, 450],
+      "notes": "Premium/VIP customer handling:\n- Dedicated support notification\n- Gift wrapping\n- Expedited processing\n- Loyalty points bonus"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "merge-results",
+      "name": "Merge All Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [1250, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compile final order result\nconst orderResult = {\n  orderId: $input.first().json.orderId || 'ORD-' + Date.now(),\n  processingPath: [],\n  finalStatus: 'processed',\n  timestamp: new Date().toISOString()\n};\n\n// Collect which sub-workflows were executed\nfor (const item of $input.all()) {\n  if (item.json.workflowName) {\n    orderResult.processingPath.push(item.json.workflowName);\n  }\n}\n\nreturn { json: orderResult };"
+      },
+      "id": "compile-result",
+      "name": "Compile Final Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1450, 400]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Extract Order Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Order Data": {
+      "main": [
+        [
+          {
+            "node": "Check Order Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Order Type": {
+      "main": [
+        [
+          {
+            "node": "Urgent Order Processing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Check High Value",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Premium Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check High Value": {
+      "main": [
+        [
+          {
+            "node": "High Value Processing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Premium Customer": {
+      "main": [
+        [
+          {
+            "node": "Premium Customer Service",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Urgent Order Processing": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Value Processing": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standard Processing": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Premium Customer Service": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All Results": {
+      "main": [
+        [
+          {
+            "node": "Compile Final Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "subworkflow-pattern",
+      "name": "Sub-workflow Pattern"
+    },
+    {
+      "id": "conditional-routing",
+      "name": "Conditional Routing"
+    }
+  ],
+  "meta": {
+    "templateId": "conditional-subworkflow-branching",
+    "description": "Demonstrates conditional routing to different sub-workflows based on order properties. Routes urgent orders, high-value orders, and premium customers to specialized processing workflows.",
+    "category": "orchestration",
+    "complexity": "advanced",
+    "use_cases": [
+      "Order processing systems",
+      "Conditional workflow routing",
+      "Priority-based processing",
+      "Customer tier handling"
+    ],
+    "key_features": [
+      "Switch node for multi-way branching",
+      "If nodes for conditional checks",
+      "Multiple sub-workflow paths",
+      "Result merging and compilation"
+    ],
+    "required_services": [],
+    "estimated_setup_minutes": 35,
+    "target_audience": ["developers", "architects", "business analysts"]
+  }
+}

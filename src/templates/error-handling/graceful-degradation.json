@@ -1,0 +1,460 @@
+{
+  "name": "Graceful Degradation with Fallback Chain",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "data-request",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Data Request Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [240, 300],
+      "webhookId": "data-request-webhook",
+      "notes": "Receives data requests. Returns best available data source."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-1",
+              "name": "request_id",
+              "value": "={{ $json.body.request_id || $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "assignment-2",
+              "name": "data_type",
+              "value": "={{ $json.body.data_type || 'user' }}",
+              "type": "string"
+            },
+            {
+              "id": "assignment-3",
+              "name": "user_id",
+              "value": "={{ $json.body.user_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "parse-request",
+      "name": "Parse Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [460, 300],
+      "notes": "Extracts request parameters for data fetching."
+    },
+    {
+      "parameters": {
+        "url": "=https://api.primary-service.com/{{ $json.data_type }}/{{ $json.user_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "primary-api",
+      "name": "Primary API (5s timeout)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [680, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "Primary API Key"
+        }
+      },
+      "notes": "Primary data source. Fast timeout for quick failover.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-primary",
+      "name": "Primary Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 300],
+      "notes": "Checks if primary API failed and routes to fallback."
+    },
+    {
+      "parameters": {
+        "url": "=https://api.secondary-service.com/v2/{{ $json.data_type }}/{{ $json.user_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "secondary-api",
+      "name": "Secondary API (Fallback 1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1120, 180],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "6",
+          "name": "Secondary API Key"
+        }
+      },
+      "notes": "Secondary data source. Alternative API endpoint.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-2",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-secondary",
+      "name": "Secondary Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1340, 180],
+      "notes": "Checks if secondary API failed and routes to cache."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=SELECT data, cached_at, EXTRACT(EPOCH FROM (NOW() - cached_at))/3600 as age_hours\nFROM data_cache\nWHERE data_type = '{{ $json.data_type }}'\n  AND user_id = '{{ $json.user_id }}'\n  AND cached_at > NOW() - INTERVAL '24 hours'\nORDER BY cached_at DESC\nLIMIT 1",
+        "options": {}
+      },
+      "id": "get-cached-data",
+      "name": "Get Cached Data (Fallback 2)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1560, 80],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Retrieves cached data as last resort. Max 24h old.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-1",
+              "name": "data_source",
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "id": "assignment-2",
+              "name": "is_fresh",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assignment-3",
+              "name": "response_data",
+              "value": "={{ $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "mark-primary-success",
+      "name": "Mark as Primary Source",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1120, 420],
+      "notes": "Tags successful primary API response."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-1",
+              "name": "data_source",
+              "value": "secondary",
+              "type": "string"
+            },
+            {
+              "id": "assignment-2",
+              "name": "is_fresh",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assignment-3",
+              "name": "response_data",
+              "value": "={{ $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "mark-secondary-success",
+      "name": "Mark as Secondary Source",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1560, 280],
+      "notes": "Tags successful secondary API response."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-1",
+              "name": "data_source",
+              "value": "cache",
+              "type": "string"
+            },
+            {
+              "id": "assignment-2",
+              "name": "is_fresh",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "assignment-3",
+              "name": "cache_age_hours",
+              "value": "={{ $json.age_hours }}",
+              "type": "number"
+            },
+            {
+              "id": "assignment-4",
+              "name": "response_data",
+              "value": "={{ JSON.parse($json.data) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "mark-cache-success",
+      "name": "Mark as Cached Source",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1780, 80],
+      "notes": "Tags cached data response with age information."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  request_id: $json.request_id,\n  success: true,\n  data_source: $json.data_source,\n  is_fresh: $json.is_fresh,\n  cache_age_hours: $json.cache_age_hours,\n  data: $json.response_data,\n  warning: $json.data_source === 'cache' ? 'Data served from cache due to API unavailability' : null\n} }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "X-Data-Source",
+                "value": "={{ $json.data_source }}"
+              },
+              {
+                "name": "X-Data-Fresh",
+                "value": "={{ $json.is_fresh }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "success-response",
+      "name": "Return Success Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2000, 300],
+      "notes": "Returns data with source information and freshness indicator."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 503,
+        "responseBody": "={{ {\n  request_id: $json.request_id,\n  success: false,\n  error: 'All data sources unavailable',\n  message: 'Unable to retrieve data from primary, secondary, or cache sources'\n} }}",
+        "options": {}
+      },
+      "id": "failure-response",
+      "name": "Return Failure Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1780, 480],
+      "notes": "Returns 503 error when all sources fail."
+    }
+  ],
+  "connections": {
+    "Data Request Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Request": {
+      "main": [
+        [
+          {
+            "node": "Primary API (5s timeout)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Primary API (5s timeout)": {
+      "main": [
+        [
+          {
+            "node": "Primary Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Primary Failed?": {
+      "main": [
+        [
+          {
+            "node": "Secondary API (Fallback 1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark as Primary Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secondary API (Fallback 1)": {
+      "main": [
+        [
+          {
+            "node": "Secondary Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secondary Failed?": {
+      "main": [
+        [
+          {
+            "node": "Get Cached Data (Fallback 2)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark as Secondary Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Cached Data (Fallback 2)": {
+      "main": [
+        [
+          {
+            "node": "Mark as Cached Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Primary Source": {
+      "main": [
+        [
+          {
+            "node": "Return Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Secondary Source": {
+      "main": [
+        [
+          {
+            "node": "Return Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Cached Source": {
+      "main": [
+        [
+          {
+            "node": "Return Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "id": "graceful-degradation",
+  "meta": {
+    "instanceId": "error-handling-templates"
+  },
+  "tags": []
+}

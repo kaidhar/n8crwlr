@@ -1,0 +1,304 @@
+{
+  "name": "Parallel Sub-workflow Execution",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [250, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "workflow1",
+              "name": "workflowId",
+              "value": "={{ $parameter.dataValidationWorkflowId }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow1-name",
+              "name": "workflowName",
+              "value": "Data Validation",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-workflow1",
+      "name": "Set Workflow 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "workflow2",
+              "name": "workflowId",
+              "value": "={{ $parameter.reportGenerationWorkflowId }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow2-name",
+              "name": "workflowName",
+              "value": "Report Generation",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-workflow2",
+      "name": "Set Workflow 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [450, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "workflow3",
+              "name": "workflowId",
+              "value": "={{ $parameter.notificationWorkflowId }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow3-name",
+              "name": "workflowName",
+              "value": "Send Notifications",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-workflow3",
+      "name": "Set Workflow 3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [450, 500]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "={{ $json.workflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": false,
+        "options": {}
+      },
+      "id": "execute-parallel-1",
+      "name": "Execute Sub-workflow 1 (Async)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "notes": "waitForSubWorkflow: false\nExecutes asynchronously - doesn't wait for completion.\nIdeal for independent tasks that don't need to return data."
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "={{ $json.workflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": false,
+        "options": {}
+      },
+      "id": "execute-parallel-2",
+      "name": "Execute Sub-workflow 2 (Async)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 400],
+      "notes": "Executes in parallel with Sub-workflow 1.\nNo waiting, continues immediately."
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "={{ $json.workflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": false,
+        "options": {}
+      },
+      "id": "execute-parallel-3",
+      "name": "Execute Sub-workflow 3 (Async)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 500],
+      "notes": "Third parallel execution.\nAll three sub-workflows run simultaneously."
+    },
+    {
+      "parameters": {
+        "mode": "mergeByPosition"
+      },
+      "id": "merge-results",
+      "name": "Merge (Optional)",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [850, 400],
+      "notes": "Note: Since sub-workflows are async (waitForSubWorkflow=false),\nthis merge happens immediately without actual results.\n\nFor actual result merging, set waitForSubWorkflow=true."
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "channel": "={{ $parameter.slackChannel }}",
+        "text": "=Parallel execution initiated:\n• {{ $('Set Workflow 1').item.json.workflowName }}\n• {{ $('Set Workflow 2').item.json.workflowName }}\n• {{ $('Set Workflow 3').item.json.workflowName }}\n\nExecuting independently..."
+      },
+      "id": "notify-start",
+      "name": "Notify Start",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1050, 400]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Set Workflow 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set Workflow 2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set Workflow 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workflow 1": {
+      "main": [
+        [
+          {
+            "node": "Execute Sub-workflow 1 (Async)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workflow 2": {
+      "main": [
+        [
+          {
+            "node": "Execute Sub-workflow 2 (Async)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workflow 3": {
+      "main": [
+        [
+          {
+            "node": "Execute Sub-workflow 3 (Async)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Sub-workflow 1 (Async)": {
+      "main": [
+        [
+          {
+            "node": "Merge (Optional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Sub-workflow 2 (Async)": {
+      "main": [
+        [
+          {
+            "node": "Merge (Optional)",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Execute Sub-workflow 3 (Async)": {
+      "main": [
+        [
+          {
+            "node": "Merge (Optional)",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge (Optional)": {
+      "main": [
+        [
+          {
+            "node": "Notify Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "subworkflow-pattern",
+      "name": "Sub-workflow Pattern"
+    },
+    {
+      "id": "parallel-execution",
+      "name": "Parallel Execution"
+    }
+  ],
+  "meta": {
+    "templateId": "parallel-subworkflow-execution",
+    "description": "Demonstrates parallel sub-workflow execution using waitForSubWorkflow=false. Three independent workflows execute simultaneously without blocking.",
+    "category": "orchestration",
+    "complexity": "advanced",
+    "use_cases": [
+      "Parallel task orchestration",
+      "Independent workflow coordination",
+      "Async processing pipelines",
+      "Multi-step automation"
+    ],
+    "key_features": [
+      "Async sub-workflow execution",
+      "Parallel workflow triggering",
+      "No blocking waits",
+      "Schedule-based orchestration"
+    ],
+    "required_services": ["slack"],
+    "estimated_setup_minutes": 30,
+    "target_audience": ["developers", "architects"]
+  }
+}

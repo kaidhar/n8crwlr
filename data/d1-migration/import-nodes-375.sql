@@ -1,0 +1,199 @@
+-- Node Data Import for Cloudflare D1 (Part 375/525)
+-- Generated: 2025-10-03T05:06:11.263Z
+-- Nodes 375-375 of 525
+
+INSERT OR REPLACE INTO nodes (node_type, package_name, display_name, description, category, development_style, is_ai_tool, is_ai_agent, ai_node_type, is_trigger, is_webhook, is_versioned, version, documentation, properties_schema, operations, credentials_required, outputs, output_names, updated_at) VALUES ('nodes-base.theHiveProjectTrigger', 'n8n-nodes-base', 'TheHive 5 Trigger', 'Starts the workflow when TheHive events occur', 'trigger', 'programmatic', 0, 0, NULL, 1, 1, 0, '1', NULL, '[
+  {
+    "displayName": "You must set up the webhook in TheHive — instructions <a href=\"https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.thehive5trigger/#configure-a-webhook-in-thehive\" target=\"_blank\">here</a>",
+    "name": "notice",
+    "type": "notice",
+    "default": ""
+  },
+  {
+    "displayName": "Events",
+    "name": "events",
+    "type": "multiOptions",
+    "default": [],
+    "description": "Events types",
+    "options": [
+      {
+        "name": "*",
+        "value": "*",
+        "description": "Any time any event is triggered (Wildcard Event)"
+      },
+      {
+        "name": "Alert Created",
+        "value": "alert_create",
+        "description": "Triggered when an alert is created"
+      },
+      {
+        "name": "Alert Deleted",
+        "value": "alert_delete",
+        "description": "Triggered when an alert is deleted"
+      },
+      {
+        "name": "Alert Updated",
+        "value": "alert_update",
+        "description": "Triggered when an alert is updated"
+      },
+      {
+        "name": "Case Created",
+        "value": "case_create",
+        "description": "Triggered when a case is created"
+      },
+      {
+        "name": "Case Deleted",
+        "value": "case_delete",
+        "description": "Triggered when a case is deleted"
+      },
+      {
+        "name": "Case Updated",
+        "value": "case_update",
+        "description": "Triggered when a case is updated"
+      },
+      {
+        "name": "Comment Created",
+        "value": "comment_create",
+        "description": "Triggered when a comment is created"
+      },
+      {
+        "name": "Comment Deleted",
+        "value": "comment_delete",
+        "description": "Triggered when a comment is deleted"
+      },
+      {
+        "name": "Comment Updated",
+        "value": "comment_update",
+        "description": "Triggered when a comment is updated"
+      },
+      {
+        "name": "Observable Created",
+        "value": "observable_create",
+        "description": "Triggered when an observable is created"
+      },
+      {
+        "name": "Observable Deleted",
+        "value": "observable_delete",
+        "description": "Triggered when an observable is deleted"
+      },
+      {
+        "name": "Observable Updated",
+        "value": "observable_update",
+        "description": "Triggered when an observable is updated"
+      },
+      {
+        "name": "Page Created",
+        "value": "page_create",
+        "description": "Triggered when an page is created"
+      },
+      {
+        "name": "Page Deleted",
+        "value": "page_delete",
+        "description": "Triggered when an page is deleted"
+      },
+      {
+        "name": "Page Updated",
+        "value": "page_update",
+        "description": "Triggered when an page is updated"
+      },
+      {
+        "name": "Task Created",
+        "value": "task_create",
+        "description": "Triggered when a task is created"
+      },
+      {
+        "name": "Task Updated",
+        "value": "task_update",
+        "description": "Triggered when a task is updated"
+      },
+      {
+        "name": "Task Log Created",
+        "value": "log_create",
+        "description": "Triggered when a task log is created"
+      },
+      {
+        "name": "Task Log Deleted",
+        "value": "log_delete",
+        "description": "Triggered when a task log is deleted"
+      },
+      {
+        "name": "Task Log Updated",
+        "value": "log_update",
+        "description": "Triggered when a task log is updated"
+      }
+    ],
+    "required": true
+  },
+  {
+    "displayName": "Filters",
+    "name": "filters",
+    "type": "fixedCollection",
+    "default": {},
+    "description": "Filter any incoming events based on their fields",
+    "options": [
+      {
+        "displayName": "Values",
+        "name": "values",
+        "values": [
+          {
+            "displayName": "Field",
+            "name": "field",
+            "type": "string",
+            "placeholder": "e.g. context.severity",
+            "default": "",
+            "hint": "The field to filter on, supports dot notation"
+          },
+          {
+            "displayName": "Operator",
+            "name": "operator",
+            "type": "options",
+            "options": [
+              {
+                "name": "Equal",
+                "value": "equal",
+                "description": "Field is equal to value"
+              },
+              {
+                "name": "Not Equal",
+                "value": "notEqual",
+                "description": "Field is not equal to value"
+              },
+              {
+                "name": "Includes",
+                "value": "includes",
+                "description": "Field includes value"
+              }
+            ],
+            "default": "equal"
+          },
+          {
+            "displayName": "Value",
+            "name": "value",
+            "type": "string",
+            "default": ""
+          }
+        ]
+      }
+    ],
+    "typeOptions": {
+      "multipleValues": true
+    }
+  },
+  {
+    "displayName": "Options",
+    "name": "options",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Output Only Data",
+        "description": "Whether to output data with additional details and omit headers",
+        "name": "outputOnlyData",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  }
+]', '[]', '[]', '[
+  "main"
+]', NULL, 1759383155);

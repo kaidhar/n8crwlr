@@ -1,0 +1,68 @@
+{
+  "name": "HTTP Request: POST with JSON Body",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.example.com/users",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "John Doe"
+            },
+            {
+              "name": "email",
+              "value": "john@example.com"
+            },
+            {
+              "name": "role",
+              "value": "user"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "http-request-1",
+      "name": "Create User",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking \"Test workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [50, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Test workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Create User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "description": "Demonstrates POST request with JSON body for creating resources. Common pattern for REST API data submission.",
+    "tags": ["http", "api", "post", "json", "create", "rest"],
+    "nodeTypes": ["n8n-nodes-base.httpRequest"],
+    "complexity": "simple"
+  }
+}

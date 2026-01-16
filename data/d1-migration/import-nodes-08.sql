@@ -1,0 +1,2766 @@
+-- Node Data Import for Cloudflare D1 (Part 8/525)
+-- Generated: 2025-10-03T05:06:08.957Z
+-- Nodes 8-8 of 525
+
+INSERT OR REPLACE INTO nodes (node_type, package_name, display_name, description, category, development_style, is_ai_tool, is_ai_agent, ai_node_type, is_trigger, is_webhook, is_versioned, version, documentation, properties_schema, operations, credentials_required, outputs, output_names, updated_at) VALUES ('nodes-base.agileCrm', 'n8n-nodes-base', 'Agile CRM', 'Consume Agile CRM API', 'transform', 'programmatic', 1, 0, NULL, 0, 0, 0, '1', NULL, '[
+  {
+    "displayName": "Resource",
+    "name": "resource",
+    "type": "options",
+    "default": "contact",
+    "options": [
+      {
+        "name": "Company",
+        "value": "company"
+      },
+      {
+        "name": "Contact",
+        "value": "contact"
+      },
+      {
+        "name": "Deal",
+        "value": "deal"
+      }
+    ],
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Operation",
+    "name": "operation",
+    "type": "options",
+    "default": "get",
+    "options": [
+      {
+        "name": "Create",
+        "value": "create",
+        "description": "Create a new contact",
+        "action": "Create a contact"
+      },
+      {
+        "name": "Delete",
+        "value": "delete",
+        "description": "Delete a contact",
+        "action": "Delete a contact"
+      },
+      {
+        "name": "Get",
+        "value": "get",
+        "description": "Get a contact",
+        "action": "Get a contact"
+      },
+      {
+        "name": "Get Many",
+        "value": "getAll",
+        "description": "Get many contacts",
+        "action": "Get many contacts"
+      },
+      {
+        "name": "Update",
+        "value": "update",
+        "description": "Update contact properties",
+        "action": "Update a contact"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ]
+      }
+    },
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Contact ID",
+    "name": "contactId",
+    "type": "string",
+    "default": "",
+    "description": "Unique identifier for a particular contact",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Return All",
+    "name": "returnAll",
+    "type": "boolean",
+    "default": false,
+    "description": "Whether to return all results or only up to a given limit",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Limit",
+    "name": "limit",
+    "type": "number",
+    "default": 20,
+    "description": "Max number of results to return",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "returnAll": [
+          false
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Filter",
+    "name": "filterType",
+    "type": "options",
+    "default": "none",
+    "options": [
+      {
+        "name": "None",
+        "value": "none"
+      },
+      {
+        "name": "Build Manually",
+        "value": "manual"
+      },
+      {
+        "name": "JSON",
+        "value": "json"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Must Match",
+    "name": "matchType",
+    "type": "options",
+    "default": "anyFilter",
+    "options": [
+      {
+        "name": "Any Filter",
+        "value": "anyFilter"
+      },
+      {
+        "name": "All Filters",
+        "value": "allFilters"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "manual"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Simplify",
+    "name": "simple",
+    "type": "boolean",
+    "default": false,
+    "description": "Whether to return a simplified version of the response instead of the raw data",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Filters",
+    "name": "filters",
+    "type": "fixedCollection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Conditions",
+        "name": "conditions",
+        "values": [
+          {
+            "displayName": "Field",
+            "name": "field",
+            "type": "string",
+            "default": "",
+            "description": "Any searchable field"
+          },
+          {
+            "displayName": "Condition Type",
+            "name": "condition_type",
+            "type": "options",
+            "options": [
+              {
+                "name": "After",
+                "value": "AFTER"
+              },
+              {
+                "name": "Before",
+                "value": "BEFORE"
+              },
+              {
+                "name": "Between",
+                "value": "BETWEEN"
+              },
+              {
+                "name": "Equals",
+                "value": "EQUALS"
+              },
+              {
+                "name": "Last",
+                "value": "LAST"
+              },
+              {
+                "name": "Not Equal",
+                "value": "NOTEQUALS"
+              },
+              {
+                "name": "On",
+                "value": "ON"
+              }
+            ],
+            "default": "EQUALS"
+          },
+          {
+            "displayName": "Value",
+            "name": "value",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "displayName": "Value 2",
+            "name": "value2",
+            "type": "string",
+            "displayOptions": {
+              "show": {
+                "condition_type": [
+                  "BETWEEN"
+                ]
+              }
+            },
+            "default": ""
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "manual"
+        ]
+      }
+    },
+    "typeOptions": {
+      "multipleValues": true
+    }
+  },
+  {
+    "displayName": "See <a href=\"https://github.com/agilecrm/rest-api#121-get-contacts-by-dynamic-filter\" target=\"_blank\">Agile CRM guide</a> to creating filters",
+    "name": "jsonNotice",
+    "type": "notice",
+    "default": "",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "json"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Filters (JSON)",
+    "name": "filterJson",
+    "type": "string",
+    "default": "",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "json"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Options",
+    "name": "options",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Sort",
+        "name": "sort",
+        "type": "fixedCollection",
+        "placeholder": "Add Sort",
+        "default": [],
+        "options": [
+          {
+            "displayName": "Sort",
+            "name": "sort",
+            "values": [
+              {
+                "displayName": "Direction",
+                "name": "direction",
+                "type": "options",
+                "options": [
+                  {
+                    "name": "Ascending",
+                    "value": "ASC"
+                  },
+                  {
+                    "name": "Descending",
+                    "value": "DESC"
+                  }
+                ],
+                "default": "ASC",
+                "description": "The sorting direction"
+              },
+              {
+                "displayName": "Field",
+                "name": "field",
+                "type": "string",
+                "default": "",
+                "description": "The sorting field"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "JSON Parameters",
+    "name": "jsonParameters",
+    "type": "boolean",
+    "default": false,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFieldsJson",
+    "type": "json",
+    "default": "",
+    "description": "Object of values to set as described <a href=\"https://github.com/agilecrm/rest-api#1-contacts---companies-api\">here</a>",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          true
+        ]
+      }
+    },
+    "typeOptions": {
+      "alwaysOpenEditWindow": true
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Address",
+        "name": "addressOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contacts address",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Address Properties",
+            "name": "addressProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of address",
+                "options": [
+                  {
+                    "name": "Home",
+                    "value": "home"
+                  },
+                  {
+                    "name": "Postal",
+                    "value": "postal"
+                  },
+                  {
+                    "name": "Office",
+                    "value": "office"
+                  }
+                ]
+              },
+              {
+                "displayName": "Address",
+                "name": "address",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Full address"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Company",
+        "name": "company",
+        "type": "string",
+        "default": "",
+        "description": "Company Name"
+      },
+      {
+        "displayName": "Email",
+        "name": "emailOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contact email",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Email Properties",
+            "name": "emailProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of Email",
+                "options": [
+                  {
+                    "name": "Work",
+                    "value": "work"
+                  },
+                  {
+                    "name": "Personal",
+                    "value": "personal"
+                  }
+                ]
+              },
+              {
+                "displayName": "Email",
+                "name": "email",
+                "type": "string",
+                "placeholder": "name@email.com",
+                "required": true,
+                "default": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "First Name",
+        "name": "firstName",
+        "type": "string",
+        "default": "",
+        "description": "Contact first name"
+      },
+      {
+        "displayName": "Last Name",
+        "name": "lastName",
+        "type": "string",
+        "default": "",
+        "description": "Contact last name"
+      },
+      {
+        "displayName": "Lead Score",
+        "name": "leadScore",
+        "type": "number",
+        "default": "",
+        "description": "Lead score of contact",
+        "typeOptions": {
+          "minValue": 0
+        }
+      },
+      {
+        "displayName": "Star Value",
+        "name": "starValue",
+        "type": "options",
+        "default": "",
+        "description": "Rating of contact (Max value 5). This is not applicable for companies.",
+        "options": [
+          {
+            "name": "0",
+            "value": 0
+          },
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "displayName": "Phone",
+        "name": "phoneOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contacts phone",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Phone Properties",
+            "name": "phoneProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of phone number",
+                "options": [
+                  {
+                    "name": "Home",
+                    "value": "home"
+                  },
+                  {
+                    "name": "Home Fax",
+                    "value": "homeFax"
+                  },
+                  {
+                    "name": "Main",
+                    "value": "main"
+                  },
+                  {
+                    "name": "Mobile",
+                    "value": "mobile"
+                  },
+                  {
+                    "name": "Other",
+                    "value": "other"
+                  },
+                  {
+                    "name": "Work",
+                    "value": "work"
+                  },
+                  {
+                    "name": "Work Fax",
+                    "value": "workFax"
+                  }
+                ]
+              },
+              {
+                "displayName": "Number",
+                "name": "number",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Phone number"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Tags",
+        "name": "tags",
+        "type": "string",
+        "typeOptions": {
+          "multipleValues": true,
+          "multipleValueButtonText": "Add Tag"
+        },
+        "default": [],
+        "description": "Unique identifiers added to contact, for easy management of contacts. This is not applicable for companies."
+      },
+      {
+        "displayName": "Title",
+        "name": "title",
+        "type": "string",
+        "default": "",
+        "description": "Professional title"
+      },
+      {
+        "displayName": "Website",
+        "name": "websiteOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contacts websites",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Website Properties.",
+            "name": "websiteProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of website",
+                "options": [
+                  {
+                    "name": "Facebook",
+                    "value": "facebook"
+                  },
+                  {
+                    "name": "Feed",
+                    "value": "feed"
+                  },
+                  {
+                    "name": "Flickr",
+                    "value": "flickr"
+                  },
+                  {
+                    "name": "Github",
+                    "value": "github"
+                  },
+                  {
+                    "name": "Google Plus",
+                    "value": "googlePlus"
+                  },
+                  {
+                    "name": "LinkedIn",
+                    "value": "linkedin"
+                  },
+                  {
+                    "name": "Skype",
+                    "value": "skype"
+                  },
+                  {
+                    "name": "Twitter",
+                    "value": "twitter"
+                  },
+                  {
+                    "name": "URL",
+                    "value": "url"
+                  },
+                  {
+                    "name": "Xing",
+                    "value": "xing"
+                  },
+                  {
+                    "name": "YouTube",
+                    "value": "youtube"
+                  }
+                ]
+              },
+              {
+                "displayName": "URL",
+                "name": "url",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Website URL"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Custom Properties",
+        "name": "customProperties",
+        "type": "fixedCollection",
+        "default": {},
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Property",
+            "name": "customProperty",
+            "values": [
+              {
+                "displayName": "Name",
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Property name"
+              },
+              {
+                "displayName": "Sub Type",
+                "name": "subtype",
+                "type": "string",
+                "default": "",
+                "description": "Property sub type"
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "description": "Property value"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Contact ID",
+    "name": "contactId",
+    "type": "string",
+    "default": "",
+    "description": "ID of contact to delete",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Contact ID",
+    "name": "contactId",
+    "type": "string",
+    "default": "",
+    "description": "Unique identifier for a particular contact",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "JSON Parameters",
+    "name": "jsonParameters",
+    "type": "boolean",
+    "default": false,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFieldsJson",
+    "type": "json",
+    "default": "",
+    "description": "Object of values to set as described <a href=\"https://github.com/agilecrm/rest-api#1-contacts---companies-api\">here</a>",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "update"
+        ],
+        "jsonParameters": [
+          true
+        ]
+      }
+    },
+    "typeOptions": {
+      "alwaysOpenEditWindow": true
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Address",
+        "name": "addressOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contacts address",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Address Properties",
+            "name": "addressProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of address",
+                "options": [
+                  {
+                    "name": "Home",
+                    "value": "home"
+                  },
+                  {
+                    "name": "Office",
+                    "value": "office"
+                  },
+                  {
+                    "name": "Postal",
+                    "value": "postal"
+                  }
+                ]
+              },
+              {
+                "displayName": "Address",
+                "name": "address",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Full address"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Company",
+        "name": "company",
+        "type": "string",
+        "default": "",
+        "description": "Company Name"
+      },
+      {
+        "displayName": "Email",
+        "name": "emailOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contact email",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Email Properties",
+            "name": "emailProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of Email",
+                "options": [
+                  {
+                    "name": "Work",
+                    "value": "work"
+                  },
+                  {
+                    "name": "Personal",
+                    "value": "personal"
+                  }
+                ]
+              },
+              {
+                "displayName": "Email",
+                "name": "email",
+                "type": "string",
+                "placeholder": "name@email.com",
+                "required": true,
+                "default": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "First Name",
+        "name": "firstName",
+        "type": "string",
+        "default": "",
+        "description": "Contact first name"
+      },
+      {
+        "displayName": "Last Name",
+        "name": "lastName",
+        "type": "string",
+        "default": "",
+        "description": "Contact last name"
+      },
+      {
+        "displayName": "Lead Score",
+        "name": "leadScore",
+        "type": "number",
+        "default": "",
+        "description": "Lead score of contact",
+        "typeOptions": {
+          "minValue": 0
+        }
+      },
+      {
+        "displayName": "Star Value",
+        "name": "starValue",
+        "type": "options",
+        "default": "",
+        "description": "Rating of contact (Max value 5). This is not applicable for companies.",
+        "options": [
+          {
+            "name": "0",
+            "value": 0
+          },
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "displayName": "Phone",
+        "name": "phoneOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contacts phone",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Phone Properties",
+            "name": "phoneProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of phone number",
+                "options": [
+                  {
+                    "name": "Home",
+                    "value": "home"
+                  },
+                  {
+                    "name": "Home Fax",
+                    "value": "homeFax"
+                  },
+                  {
+                    "name": "Main",
+                    "value": "main"
+                  },
+                  {
+                    "name": "Mobile",
+                    "value": "mobile"
+                  },
+                  {
+                    "name": "Other",
+                    "value": "other"
+                  },
+                  {
+                    "name": "Work",
+                    "value": "work"
+                  },
+                  {
+                    "name": "Work Fax",
+                    "value": "workFax"
+                  }
+                ]
+              },
+              {
+                "displayName": "Number",
+                "name": "number",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Phone number"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Tags",
+        "name": "tags",
+        "type": "string",
+        "typeOptions": {
+          "multipleValues": true,
+          "multipleValueButtonText": "Add Tag"
+        },
+        "default": [],
+        "description": "Unique identifiers added to contact, for easy management of contacts. This is not applicable for companies."
+      },
+      {
+        "displayName": "Title",
+        "name": "title",
+        "type": "string",
+        "default": "",
+        "description": "Professional title"
+      },
+      {
+        "displayName": "Website",
+        "name": "websiteOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Contacts websites",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Website Properties.",
+            "name": "websiteProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of website",
+                "options": [
+                  {
+                    "name": "Facebook",
+                    "value": "facebook"
+                  },
+                  {
+                    "name": "Feed",
+                    "value": "feed"
+                  },
+                  {
+                    "name": "Flickr",
+                    "value": "flickr"
+                  },
+                  {
+                    "name": "Github",
+                    "value": "github"
+                  },
+                  {
+                    "name": "Google Plus",
+                    "value": "googlePlus"
+                  },
+                  {
+                    "name": "LinkedIn",
+                    "value": "linkedin"
+                  },
+                  {
+                    "name": "Skype",
+                    "value": "skype"
+                  },
+                  {
+                    "name": "Twitter",
+                    "value": "twitter"
+                  },
+                  {
+                    "name": "URL",
+                    "value": "url"
+                  },
+                  {
+                    "name": "Xing",
+                    "value": "xing"
+                  },
+                  {
+                    "name": "YouTube",
+                    "value": "youtube"
+                  }
+                ]
+              },
+              {
+                "displayName": "URL",
+                "name": "url",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Website URL"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Custom Properties",
+        "name": "customProperties",
+        "type": "fixedCollection",
+        "default": {},
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Property",
+            "name": "customProperty",
+            "values": [
+              {
+                "displayName": "Name",
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Property name"
+              },
+              {
+                "displayName": "Sub Type",
+                "name": "subtype",
+                "type": "string",
+                "default": "",
+                "description": "Property sub type"
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "description": "Property value"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "contact"
+        ],
+        "operation": [
+          "update"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Operation",
+    "name": "operation",
+    "type": "options",
+    "default": "get",
+    "options": [
+      {
+        "name": "Create",
+        "value": "create",
+        "description": "Create a new company",
+        "action": "Create a company"
+      },
+      {
+        "name": "Delete",
+        "value": "delete",
+        "description": "Delete a company",
+        "action": "Delete a company"
+      },
+      {
+        "name": "Get",
+        "value": "get",
+        "description": "Get a company",
+        "action": "Get a company"
+      },
+      {
+        "name": "Get Many",
+        "value": "getAll",
+        "description": "Get many companies",
+        "action": "Get many companies"
+      },
+      {
+        "name": "Update",
+        "value": "update",
+        "description": "Update company properties",
+        "action": "Update a company"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ]
+      }
+    },
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Company ID",
+    "name": "companyId",
+    "type": "string",
+    "default": "",
+    "description": "Unique identifier for a particular company",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Return All",
+    "name": "returnAll",
+    "type": "boolean",
+    "default": false,
+    "description": "Whether to return all results or only up to a given limit",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Limit",
+    "name": "limit",
+    "type": "number",
+    "default": 20,
+    "description": "Max number of results to return",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "returnAll": [
+          false
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Filter",
+    "name": "filterType",
+    "type": "options",
+    "default": "none",
+    "options": [
+      {
+        "name": "None",
+        "value": "none"
+      },
+      {
+        "name": "Build Manually",
+        "value": "manual"
+      },
+      {
+        "name": "JSON",
+        "value": "json"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Must Match",
+    "name": "matchType",
+    "type": "options",
+    "default": "anyFilter",
+    "options": [
+      {
+        "name": "Any Filter",
+        "value": "anyFilter"
+      },
+      {
+        "name": "All Filters",
+        "value": "allFilters"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "manual"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Simplify",
+    "name": "simple",
+    "type": "boolean",
+    "default": false,
+    "description": "Whether to return a simplified version of the response instead of the raw data",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Filters",
+    "name": "filters",
+    "type": "fixedCollection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Conditions",
+        "name": "conditions",
+        "values": [
+          {
+            "displayName": "Field",
+            "name": "field",
+            "type": "string",
+            "default": "",
+            "description": "Any searchable field"
+          },
+          {
+            "displayName": "Condition Type",
+            "name": "condition_type",
+            "type": "options",
+            "options": [
+              {
+                "name": "After",
+                "value": "AFTER"
+              },
+              {
+                "name": "Before",
+                "value": "BEFORE"
+              },
+              {
+                "name": "Between",
+                "value": "BETWEEN"
+              },
+              {
+                "name": "Equals",
+                "value": "EQUALS"
+              },
+              {
+                "name": "Last",
+                "value": "LAST"
+              },
+              {
+                "name": "Not Equal",
+                "value": "NOTEQUALS"
+              },
+              {
+                "name": "On",
+                "value": "ON"
+              }
+            ],
+            "default": "EQUALS"
+          },
+          {
+            "displayName": "Value",
+            "name": "value",
+            "type": "string",
+            "default": ""
+          },
+          {
+            "displayName": "Value 2",
+            "name": "value2",
+            "type": "string",
+            "displayOptions": {
+              "show": {
+                "condition_type": [
+                  "BETWEEN"
+                ]
+              }
+            },
+            "default": ""
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "manual"
+        ]
+      }
+    },
+    "typeOptions": {
+      "multipleValues": true
+    }
+  },
+  {
+    "displayName": "See <a href=\"https://github.com/agilecrm/rest-api#121-get-contacts-by-dynamic-filter\" target=\"_blank\">Agile CRM guide</a> to creating filters",
+    "name": "jsonNotice",
+    "type": "notice",
+    "default": "",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "json"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Filters (JSON)",
+    "name": "filterJson",
+    "type": "string",
+    "default": "",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "filterType": [
+          "json"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Options",
+    "name": "options",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Sort",
+        "name": "sort",
+        "type": "fixedCollection",
+        "placeholder": "Add Sort",
+        "default": [],
+        "options": [
+          {
+            "displayName": "Sort",
+            "name": "sort",
+            "values": [
+              {
+                "displayName": "Direction",
+                "name": "direction",
+                "type": "options",
+                "options": [
+                  {
+                    "name": "Ascending",
+                    "value": "ASC"
+                  },
+                  {
+                    "name": "Descending",
+                    "value": "DESC"
+                  }
+                ],
+                "default": "ASC",
+                "description": "The sorting direction"
+              },
+              {
+                "displayName": "Field",
+                "name": "field",
+                "type": "string",
+                "default": "",
+                "description": "The sorting field"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "JSON Parameters",
+    "name": "jsonParameters",
+    "type": "boolean",
+    "default": false,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFieldsJson",
+    "type": "json",
+    "default": "",
+    "description": "Object of values to set as described <a href=\"https://github.com/agilecrm/rest-api#1-companys---companies-api\">here</a>",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          true
+        ]
+      }
+    },
+    "typeOptions": {
+      "alwaysOpenEditWindow": true
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Address",
+        "name": "addressOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Company address",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Address Properties",
+            "name": "addressProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of address",
+                "options": [
+                  {
+                    "name": "Postal",
+                    "value": "postal"
+                  },
+                  {
+                    "name": "Office",
+                    "value": "office"
+                  }
+                ]
+              },
+              {
+                "displayName": "Address",
+                "name": "address",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Full address"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Email",
+        "name": "email",
+        "type": "string",
+        "placeholder": "name@email.com",
+        "default": "",
+        "description": "Company email"
+      },
+      {
+        "displayName": "Name",
+        "name": "name",
+        "type": "string",
+        "default": "",
+        "description": "Company name"
+      },
+      {
+        "displayName": "Phone",
+        "name": "phone",
+        "type": "string",
+        "default": "",
+        "description": "Company phone"
+      },
+      {
+        "displayName": "Star Value",
+        "name": "starValue",
+        "type": "options",
+        "default": "",
+        "description": "Rating of company (Max value 5). This is not applicable for companies.",
+        "options": [
+          {
+            "name": "0",
+            "value": 0
+          },
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "displayName": "Tags",
+        "name": "tags",
+        "type": "string",
+        "typeOptions": {
+          "multipleValues": true,
+          "multipleValueButtonText": "Add Tag"
+        },
+        "default": [],
+        "description": "Unique identifiers added to company, for easy management of companys. This is not applicable for companies."
+      },
+      {
+        "displayName": "Website",
+        "name": "websiteOptions",
+        "type": "fixedCollection",
+        "description": "Companies websites",
+        "default": {},
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Website Properties.",
+            "name": "websiteProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of website",
+                "options": [
+                  {
+                    "name": "Facebook",
+                    "value": "facebook"
+                  },
+                  {
+                    "name": "Feed",
+                    "value": "feed"
+                  },
+                  {
+                    "name": "Flickr",
+                    "value": "flickr"
+                  },
+                  {
+                    "name": "Github",
+                    "value": "github"
+                  },
+                  {
+                    "name": "Google Plus",
+                    "value": "googlePlus"
+                  },
+                  {
+                    "name": "LinkedIn",
+                    "value": "linkedin"
+                  },
+                  {
+                    "name": "Skype",
+                    "value": "skype"
+                  },
+                  {
+                    "name": "Twitter",
+                    "value": "twitter"
+                  },
+                  {
+                    "name": "URL",
+                    "value": "url"
+                  },
+                  {
+                    "name": "Xing",
+                    "value": "xing"
+                  },
+                  {
+                    "name": "YouTube",
+                    "value": "youtube"
+                  }
+                ]
+              },
+              {
+                "displayName": "URL",
+                "name": "url",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Website URL"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Custom Properties",
+        "name": "customProperties",
+        "type": "fixedCollection",
+        "default": {},
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Property",
+            "name": "customProperty",
+            "values": [
+              {
+                "displayName": "Name",
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Property name"
+              },
+              {
+                "displayName": "Sub Type",
+                "name": "subtype",
+                "type": "string",
+                "default": "",
+                "description": "Property sub type"
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "description": "Property value"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Company ID",
+    "name": "companyId",
+    "type": "string",
+    "default": "",
+    "description": "ID of company to delete",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Company ID",
+    "name": "companyId",
+    "type": "string",
+    "default": "",
+    "description": "Unique identifier for a particular company",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "JSON Parameters",
+    "name": "jsonParameters",
+    "type": "boolean",
+    "default": false,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFieldsJson",
+    "type": "json",
+    "default": "",
+    "description": "Object of values to set as described <a href=\"https://github.com/agilecrm/rest-api#1-companys---companies-api\">here</a>",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "update"
+        ],
+        "jsonParameters": [
+          true
+        ]
+      }
+    },
+    "typeOptions": {
+      "alwaysOpenEditWindow": true
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Address",
+        "name": "addressOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Company address",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Address Properties",
+            "name": "addressProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of address",
+                "options": [
+                  {
+                    "name": "Postal",
+                    "value": "postal"
+                  },
+                  {
+                    "name": "Office",
+                    "value": "office"
+                  }
+                ]
+              },
+              {
+                "displayName": "Address",
+                "name": "address",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Full address"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Email",
+        "name": "email",
+        "type": "string",
+        "placeholder": "name@email.com",
+        "default": "",
+        "description": "Company email"
+      },
+      {
+        "displayName": "Star Value",
+        "name": "starValue",
+        "type": "options",
+        "default": "",
+        "description": "Rating of company (Max value 5). This is not applicable for companies.",
+        "options": [
+          {
+            "name": "0",
+            "value": 0
+          },
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "displayName": "Tags",
+        "name": "tags",
+        "type": "string",
+        "typeOptions": {
+          "multipleValues": true,
+          "multipleValueButtonText": "Add Tag"
+        },
+        "default": [],
+        "description": "Unique identifiers added to company, for easy management of companys. This is not applicable for companies."
+      },
+      {
+        "displayName": "Name",
+        "name": "name",
+        "type": "string",
+        "default": "",
+        "description": "Company name"
+      },
+      {
+        "displayName": "Phone",
+        "name": "phone",
+        "type": "string",
+        "default": "",
+        "description": "Company phone"
+      },
+      {
+        "displayName": "Website",
+        "name": "websiteOptions",
+        "type": "fixedCollection",
+        "default": {},
+        "description": "Companys websites",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Website Properties.",
+            "name": "websiteProperties",
+            "values": [
+              {
+                "displayName": "Type",
+                "name": "subtype",
+                "type": "options",
+                "required": true,
+                "default": "",
+                "description": "Type of website",
+                "options": [
+                  {
+                    "name": "Facebook",
+                    "value": "facebook"
+                  },
+                  {
+                    "name": "Feed",
+                    "value": "feed"
+                  },
+                  {
+                    "name": "Flickr",
+                    "value": "flickr"
+                  },
+                  {
+                    "name": "Github",
+                    "value": "github"
+                  },
+                  {
+                    "name": "Google Plus",
+                    "value": "googlePlus"
+                  },
+                  {
+                    "name": "LinkedIn",
+                    "value": "linkedin"
+                  },
+                  {
+                    "name": "Skype",
+                    "value": "skype"
+                  },
+                  {
+                    "name": "Twitter",
+                    "value": "twitter"
+                  },
+                  {
+                    "name": "URL",
+                    "value": "url"
+                  },
+                  {
+                    "name": "Xing",
+                    "value": "xing"
+                  },
+                  {
+                    "name": "YouTube",
+                    "value": "youtube"
+                  }
+                ]
+              },
+              {
+                "displayName": "URL",
+                "name": "url",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Website URL"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Custom Properties",
+        "name": "customProperties",
+        "type": "fixedCollection",
+        "default": {},
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Property",
+            "name": "customProperty",
+            "values": [
+              {
+                "displayName": "Name",
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Property name"
+              },
+              {
+                "displayName": "Sub Type",
+                "name": "subtype",
+                "type": "string",
+                "default": "",
+                "description": "Property sub type"
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "description": "Property value"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "company"
+        ],
+        "operation": [
+          "update"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Operation",
+    "name": "operation",
+    "type": "options",
+    "default": "get",
+    "options": [
+      {
+        "name": "Create",
+        "value": "create",
+        "description": "Create a new deal",
+        "action": "Create a deal"
+      },
+      {
+        "name": "Delete",
+        "value": "delete",
+        "description": "Delete a deal",
+        "action": "Delete a deal"
+      },
+      {
+        "name": "Get",
+        "value": "get",
+        "description": "Get a deal",
+        "action": "Get a deal"
+      },
+      {
+        "name": "Get Many",
+        "value": "getAll",
+        "description": "Get many deals",
+        "action": "Get many deals"
+      },
+      {
+        "name": "Update",
+        "value": "update",
+        "description": "Update deal properties",
+        "action": "Update a deal"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ]
+      }
+    },
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Deal ID",
+    "name": "dealId",
+    "type": "string",
+    "default": "",
+    "description": "Unique identifier for a particular deal",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Limit",
+    "name": "limit",
+    "type": "number",
+    "default": 20,
+    "description": "Max number of results to return",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "getAll"
+        ],
+        "returnAll": [
+          false
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Return All",
+    "name": "returnAll",
+    "type": "boolean",
+    "default": false,
+    "description": "Whether to return all results or only up to a given limit",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Close Date",
+    "name": "closeDate",
+    "type": "dateTime",
+    "default": "",
+    "description": "Closing date of deal",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Expected Value",
+    "name": "expectedValue",
+    "type": "number",
+    "default": 1,
+    "description": "Expected Value of deal",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 0,
+      "maxValue": 1000000000000
+    }
+  },
+  {
+    "displayName": "Milestone",
+    "name": "milestone",
+    "type": "string",
+    "default": "",
+    "description": "Milestone of deal",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Name",
+    "name": "name",
+    "type": "string",
+    "default": "",
+    "description": "Name of deal",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Probability",
+    "name": "probability",
+    "type": "number",
+    "default": 50,
+    "description": "Expected probability",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 0,
+      "maxValue": 100
+    }
+  },
+  {
+    "displayName": "JSON Parameters",
+    "name": "jsonParameters",
+    "type": "boolean",
+    "default": false,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFieldsJson",
+    "type": "json",
+    "default": "",
+    "description": "Object of values to set as described <a href=\"https://github.com/agilecrm/rest-api#1-deals---companies-api\">here</a>",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          true
+        ]
+      }
+    },
+    "typeOptions": {
+      "alwaysOpenEditWindow": true
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Contact IDs",
+        "name": "contactIds",
+        "type": "string",
+        "typeOptions": {
+          "multipleValues": true,
+          "multipleValueButtonText": "Add ID"
+        },
+        "default": [],
+        "description": "Unique contact identifiers"
+      },
+      {
+        "displayName": "Custom Data",
+        "name": "customData",
+        "type": "fixedCollection",
+        "default": {},
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Property",
+            "name": "customProperty",
+            "values": [
+              {
+                "displayName": "Name",
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Property name"
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "description": "Property value"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "create"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Deal ID",
+    "name": "dealId",
+    "type": "string",
+    "default": "",
+    "description": "ID of deal to delete",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Deal ID",
+    "name": "dealId",
+    "type": "string",
+    "default": "",
+    "description": "ID of deal to update",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "JSON Parameters",
+    "name": "jsonParameters",
+    "type": "boolean",
+    "default": false,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFieldsJson",
+    "type": "json",
+    "default": "",
+    "description": "Object of values to set as described <a href=\"https://github.com/agilecrm/rest-api#1-deals---companies-api\">here</a>",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "update"
+        ],
+        "jsonParameters": [
+          true
+        ]
+      }
+    },
+    "typeOptions": {
+      "alwaysOpenEditWindow": true
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Expected Value",
+        "name": "expectedValue",
+        "type": "number",
+        "typeOptions": {
+          "minValue": 0,
+          "maxValue": 10000
+        },
+        "default": "",
+        "description": "Expected Value of deal"
+      },
+      {
+        "displayName": "Name",
+        "name": "name",
+        "type": "string",
+        "default": "",
+        "description": "Name of deal"
+      },
+      {
+        "displayName": "Probability",
+        "name": "probability",
+        "type": "number",
+        "typeOptions": {
+          "minValue": 0,
+          "maxValue": 100
+        },
+        "default": 50,
+        "description": "Expected Value of deal"
+      },
+      {
+        "displayName": "Contact IDs",
+        "name": "contactIds",
+        "type": "string",
+        "typeOptions": {
+          "multipleValues": true,
+          "multipleValueButtonText": "Add ID"
+        },
+        "default": [],
+        "description": "Unique contact identifiers"
+      },
+      {
+        "displayName": "Custom Data",
+        "name": "customData",
+        "type": "fixedCollection",
+        "default": {},
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "options": [
+          {
+            "displayName": "Property",
+            "name": "customProperty",
+            "values": [
+              {
+                "displayName": "Name",
+                "name": "name",
+                "type": "string",
+                "required": true,
+                "default": "",
+                "description": "Property name"
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "description": "Property value"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "deal"
+        ],
+        "operation": [
+          "update"
+        ],
+        "jsonParameters": [
+          false
+        ]
+      }
+    }
+  }
+]', '[
+  {
+    "operation": "create",
+    "name": "Create",
+    "description": "Create a new contact"
+  },
+  {
+    "operation": "delete",
+    "name": "Delete",
+    "description": "Delete a contact"
+  },
+  {
+    "operation": "get",
+    "name": "Get",
+    "description": "Get a contact"
+  },
+  {
+    "operation": "getAll",
+    "name": "Get Many",
+    "description": "Get many contacts"
+  },
+  {
+    "operation": "update",
+    "name": "Update",
+    "description": "Update contact properties"
+  }
+]', '[
+  {
+    "name": "agileCrmApi",
+    "required": true
+  }
+]', '[
+  "main"
+]', NULL, 1759383149);

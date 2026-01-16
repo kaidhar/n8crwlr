@@ -1,0 +1,61 @@
+{
+  "name": "HTTP Request: Simple GET with Query Parameters",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.example.com/users",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "limit",
+              "value": "10"
+            },
+            {
+              "name": "status",
+              "value": "active"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-request-1",
+      "name": "GET Users",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking \"Test workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [50, 300]
+    }
+  ],
+  "connections": {
+    "When clicking \"Test workflow\"": {
+      "main": [
+        [
+          {
+            "node": "GET Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "description": "Demonstrates a simple GET request with query parameters. Perfect for fetching filtered data from REST APIs.",
+    "tags": ["http", "api", "get", "query-parameters", "rest"],
+    "nodeTypes": ["n8n-nodes-base.httpRequest"],
+    "complexity": "simple"
+  }
+}

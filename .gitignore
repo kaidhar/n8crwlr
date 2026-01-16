@@ -1,0 +1,30 @@
+## Node/Vite
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+csv-input/
+csv-output/
+SBI - POC/
+sdw/lib/
+sdw/bin/
+.env*
+## Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+## Env + logs
+.env
+*.log
+
+## Local artifacts
+.DS_Store
+output/
+outputs/
+csv-output/
+output*.csv

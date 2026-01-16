@@ -1,0 +1,58 @@
+{
+  "totalTemplates": 1898,
+  "distribution": {
+    "simple": 3,
+    "moderate": 1567,
+    "advanced": 328,
+    "unknown": 0
+  },
+  "averageNodeCount": {
+    "overall": 15.16491043203372,
+    "byComplexity": {
+      "simple": 15,
+      "moderate": 13.614550095724313,
+      "advanced": 22.573170731707318
+    }
+  },
+  "outliers": {
+    "simpleWithManyNodes": [
+      {
+        "id": 1790,
+        "name": "Backup workflows to git repository",
+        "complexity": "simple",
+        "nodeCount": 17,
+        "reason": "Simple template with 17 nodes (expected < 10)"
+      },
+      {
+        "id": 1799,
+        "name": "Extract text from PDF and image using Vertex AI (Gemini) into CSV",
+        "complexity": "simple",
+        "nodeCount": 16,
+        "reason": "Simple template with 16 nodes (expected < 10)"
+      },
+      {
+        "id": 1897,
+        "name": "Notion Job Board Poster",
+        "complexity": "simple",
+        "nodeCount": 12,
+        "reason": "Simple template with 12 nodes (expected < 10)"
+      }
+    ],
+    "advancedWithFewNodes": [
+      {
+        "id": 128,
+        "name": "Loading data into a spreadsheet",
+        "complexity": "advanced",
+        "nodeCount": 4,
+        "reason": "Advanced template with only 4 nodes (expected > 10)"
+      },
+      {
+        "id": 1527,
+        "name": "Get analytics of a website and store it Airtable",
+        "complexity": "advanced",
+        "nodeCount": 4,
+        "reason": "Advanced template with only 4 nodes (expected > 10)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1078 @@
+-- Node Data Import for Cloudflare D1 (Part 235/525)
+-- Generated: 2025-10-03T05:06:10.310Z
+-- Nodes 235-235 of 525
+
+INSERT OR REPLACE INTO nodes (node_type, package_name, display_name, description, category, development_style, is_ai_tool, is_ai_agent, ai_node_type, is_trigger, is_webhook, is_versioned, version, documentation, properties_schema, operations, credentials_required, outputs, output_names, updated_at) VALUES ('nodes-base.azureCosmosDb', 'n8n-nodes-base', 'Azure Cosmos DB', 'Interact with Azure Cosmos DB API', 'transform', 'programmatic', 0, 0, NULL, 0, 0, 0, '1', NULL, '[
+  {
+    "displayName": "Resource",
+    "name": "resource",
+    "type": "options",
+    "default": "container",
+    "options": [
+      {
+        "name": "Container",
+        "value": "container"
+      },
+      {
+        "name": "Item",
+        "value": "item"
+      }
+    ],
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Operation",
+    "name": "operation",
+    "type": "options",
+    "default": "getAll",
+    "options": [
+      {
+        "name": "Create",
+        "value": "create",
+        "description": "Create a container",
+        "routing": {
+          "request": {
+            "method": "POST",
+            "url": "/colls"
+          },
+          "output": {
+            "postReceive": [
+              null
+            ]
+          }
+        },
+        "action": "Create container"
+      },
+      {
+        "name": "Delete",
+        "value": "delete",
+        "description": "Delete a container",
+        "routing": {
+          "request": {
+            "method": "DELETE",
+            "url": "=/colls/{{ $parameter[\"container\"] }}"
+          },
+          "output": {
+            "postReceive": [
+              null,
+              {
+                "type": "set",
+                "properties": {
+                  "value": "={{ { \"deleted\": true } }}"
+                }
+              }
+            ]
+          }
+        },
+        "action": "Delete container"
+      },
+      {
+        "name": "Get",
+        "value": "get",
+        "description": "Retrieve a container",
+        "routing": {
+          "request": {
+            "method": "GET",
+            "url": "=/colls/{{ $parameter[\"container\"] }}"
+          },
+          "output": {
+            "postReceive": [
+              null,
+              null
+            ]
+          }
+        },
+        "action": "Get container"
+      },
+      {
+        "name": "Get Many",
+        "value": "getAll",
+        "description": "Retrieve a list of containers",
+        "routing": {
+          "request": {
+            "method": "GET",
+            "url": "/colls"
+          },
+          "output": {
+            "postReceive": [
+              null,
+              {
+                "type": "rootProperty",
+                "properties": {
+                  "property": "DocumentCollections"
+                }
+              },
+              null
+            ]
+          }
+        },
+        "action": "Get many containers"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ]
+      }
+    },
+    "noDataExpression": true
+  },
+  {
+    "displayName": "ID",
+    "name": "containerCreate",
+    "type": "string",
+    "default": "",
+    "description": "Unique identifier for the new container",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Partition Key",
+    "name": "partitionKey",
+    "type": "json",
+    "default": "{\n\t\"paths\": [\n\t\t\"/id\"\n\t],\n\t\"kind\": \"Hash\",\n\t\"version\": 2\n}",
+    "description": "The partition key is used to automatically distribute data across partitions for scalability. Choose a property in your JSON document that has a wide range of values and evenly distributes request volume.",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Indexing Policy",
+        "name": "indexingPolicy",
+        "default": "{\n\t\"indexingMode\": \"consistent\",\n\t\"automatic\": true,\n\t\"includedPaths\": [\n\t\t{\n\t\t\t\"path\": \"/*\"\n\t\t}\n\t],\n\t\"excludedPaths\": []\n}",
+        "description": "This value is used to configure indexing policy",
+        "routing": {
+          "send": {
+            "preSend": [
+              null
+            ]
+          }
+        },
+        "type": "json"
+      },
+      {
+        "displayName": "Max RU/s (for Autoscale)",
+        "name": "maxThroughput",
+        "default": 1000,
+        "description": "The user specified autoscale max RU/s",
+        "displayOptions": {
+          "hide": {
+            "/additionalFields.offerThroughput": [
+              {
+                "_cnd": {
+                  "exists": true
+                }
+              }
+            ]
+          }
+        },
+        "routing": {
+          "request": {
+            "headers": {
+              "x-ms-cosmos-offer-autopilot-setting": "={{ $value }}"
+            }
+          }
+        },
+        "type": "number",
+        "typeOptions": {
+          "minValue": 1000
+        }
+      },
+      {
+        "displayName": "Manual Throughput RU/s",
+        "name": "offerThroughput",
+        "default": 400,
+        "description": "The user specified manual throughput (RU/s) for the collection expressed in units of 100 request units per second",
+        "displayOptions": {
+          "hide": {
+            "/additionalFields.maxThroughput": [
+              {
+                "_cnd": {
+                  "exists": true
+                }
+              }
+            ]
+          }
+        },
+        "routing": {
+          "request": {
+            "headers": {
+              "x-ms-offer-throughput": "={{ $value }}"
+            }
+          }
+        },
+        "type": "number",
+        "typeOptions": {
+          "minValue": 400
+        }
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to delete",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to retrieve",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Simplify",
+    "name": "simple",
+    "type": "boolean",
+    "default": true,
+    "description": "Whether to return a simplified version of the response instead of the raw data",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Return All",
+    "name": "returnAll",
+    "type": "boolean",
+    "default": false,
+    "description": "Whether to return all results or only up to a given limit",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Limit",
+    "name": "limit",
+    "type": "number",
+    "default": 50,
+    "description": "Max number of results to return",
+    "displayOptions": {
+      "show": {
+        "returnAll": [
+          false
+        ],
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Simplify",
+    "name": "simple",
+    "type": "boolean",
+    "default": true,
+    "description": "Whether to return a simplified version of the response instead of the raw data",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "container"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Operation",
+    "name": "operation",
+    "type": "options",
+    "default": "getAll",
+    "options": [
+      {
+        "name": "Create",
+        "value": "create",
+        "description": "Create a new item",
+        "routing": {
+          "send": {
+            "preSend": [
+              null
+            ]
+          },
+          "request": {
+            "method": "POST",
+            "url": "=/colls/{{ $parameter[\"container\"] }}/docs",
+            "headers": {
+              "x-ms-documentdb-is-upsert": "True"
+            }
+          },
+          "output": {
+            "postReceive": [
+              null
+            ]
+          }
+        },
+        "action": "Create item"
+      },
+      {
+        "name": "Delete",
+        "value": "delete",
+        "description": "Delete an existing item",
+        "routing": {
+          "send": {
+            "preSend": [
+              null
+            ]
+          },
+          "request": {
+            "method": "DELETE",
+            "url": "=/colls/{{ $parameter[\"container\"] }}/docs/{{ $parameter[\"item\"] }}"
+          },
+          "output": {
+            "postReceive": [
+              null,
+              {
+                "type": "set",
+                "properties": {
+                  "value": "={{ { \"deleted\": true } }}"
+                }
+              }
+            ]
+          }
+        },
+        "action": "Delete item"
+      },
+      {
+        "name": "Get",
+        "value": "get",
+        "description": "Retrieve an item",
+        "routing": {
+          "send": {
+            "preSend": [
+              null
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "url": "=/colls/{{ $parameter[\"container\"]}}/docs/{{$parameter[\"item\"]}}",
+            "headers": {
+              "x-ms-documentdb-is-upsert": "True"
+            }
+          },
+          "output": {
+            "postReceive": [
+              null,
+              null
+            ]
+          }
+        },
+        "action": "Get item"
+      },
+      {
+        "name": "Get Many",
+        "value": "getAll",
+        "description": "Retrieve a list of items",
+        "routing": {
+          "request": {
+            "method": "GET",
+            "url": "=/colls/{{ $parameter[\"container\"] }}/docs"
+          },
+          "output": {
+            "postReceive": [
+              null,
+              {
+                "type": "rootProperty",
+                "properties": {
+                  "property": "Documents"
+                }
+              },
+              null
+            ]
+          }
+        },
+        "action": "Get many items"
+      },
+      {
+        "name": "Execute Query",
+        "value": "query",
+        "routing": {
+          "request": {
+            "method": "POST",
+            "url": "=/colls/{{ $parameter[\"container\"] }}/docs",
+            "headers": {
+              "Content-Type": "application/query+json",
+              "x-ms-documentdb-isquery": "True",
+              "x-ms-documentdb-query-enablecrosspartition": "True"
+            }
+          },
+          "output": {
+            "postReceive": [
+              null,
+              {
+                "type": "rootProperty",
+                "properties": {
+                  "property": "Documents"
+                }
+              },
+              null
+            ]
+          }
+        },
+        "action": "Query items"
+      },
+      {
+        "name": "Update",
+        "value": "update",
+        "description": "Update an existing item",
+        "routing": {
+          "send": {
+            "preSend": [
+              null
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "url": "=/colls/{{ $parameter[\"container\"] }}/docs/{{ $parameter[\"item\"] }}",
+            "headers": {
+              "Content-Type": "application/json-patch+json"
+            }
+          },
+          "output": {
+            "postReceive": [
+              null
+            ]
+          }
+        },
+        "action": "Update item"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ]
+      }
+    },
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to use",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Item Contents",
+    "name": "customProperties",
+    "type": "json",
+    "default": "{\n\t\"id\": \"replace_with_new_document_id\"\n}",
+    "description": "The item contents as a JSON object",
+    "required": true,
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "create"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to use",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Item",
+    "name": "item",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the item to be deleted",
+    "required": true,
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Partition Key",
+        "name": "partitionKey",
+        "default": "",
+        "hint": "Only required if a custom partition key is set for the container",
+        "type": "string"
+      }
+    ],
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ],
+        "item": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "delete"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to use",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Item",
+    "name": "item",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the item you want to retrieve",
+    "required": true,
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Simplify",
+    "name": "simple",
+    "type": "boolean",
+    "default": true,
+    "description": "Whether to return a simplified version of the response instead of the raw data",
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ],
+        "item": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Partition Key",
+        "name": "partitionKey",
+        "default": "",
+        "hint": "Only required if a custom partition key is set for the container",
+        "type": "string"
+      }
+    ],
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ],
+        "item": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "get"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to use",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Return All",
+    "name": "returnAll",
+    "type": "boolean",
+    "default": false,
+    "description": "Whether to return all results or only up to a given limit",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Limit",
+    "name": "limit",
+    "type": "number",
+    "default": 50,
+    "description": "Max number of results to return",
+    "displayOptions": {
+      "show": {
+        "returnAll": [
+          false
+        ],
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Simplify",
+    "name": "simple",
+    "type": "boolean",
+    "default": true,
+    "description": "Whether to return a simplified version of the response instead of the raw data",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "getAll"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to use",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Query",
+    "name": "query",
+    "type": "string",
+    "default": "",
+    "description": "The SQL query to execute. Use $1, $2, $3, etc., to reference the ''Query Parameters'' set in the options below.",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "query"
+        ]
+      }
+    },
+    "typeOptions": {
+      "editor": "sqlEditor",
+      "sqlDialect": "StandardSQL"
+    },
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Simplify",
+    "name": "simple",
+    "type": "boolean",
+    "default": true,
+    "description": "Whether to return a simplified version of the response instead of the raw data",
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Options",
+    "name": "options",
+    "type": "fixedCollection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Query Options",
+        "name": "queryOptions",
+        "values": [
+          {
+            "displayName": "Query Parameters",
+            "name": "queryParameters",
+            "default": "",
+            "description": "Comma-separated list of values used as query parameters. Use $1, $2, $3, etc., in your query.",
+            "hint": "Reference them in your query as $1, $2, $3…",
+            "placeholder": "e.g. value1,value2,value3",
+            "routing": {
+              "send": {
+                "preSend": [
+                  null
+                ]
+              }
+            },
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "query"
+        ]
+      }
+    },
+    "typeOptions": {
+      "multipleValues": false
+    }
+  },
+  {
+    "displayName": "Container",
+    "name": "container",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the container you want to use",
+    "required": true,
+    "displayOptions": {
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Item",
+    "name": "item",
+    "type": "resourceLocator",
+    "default": {
+      "mode": "list",
+      "value": ""
+    },
+    "description": "Select the item to be updated",
+    "required": true,
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Item Contents",
+    "name": "customProperties",
+    "type": "json",
+    "default": "{}",
+    "description": "The item contents as a JSON object",
+    "required": true,
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ],
+        "item": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Additional Fields",
+    "name": "additionalFields",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Partition Key",
+        "name": "partitionKey",
+        "type": "string",
+        "hint": "Only required if a custom partition key is set for the container",
+        "default": ""
+      }
+    ],
+    "displayOptions": {
+      "hide": {
+        "container": [
+          ""
+        ],
+        "item": [
+          ""
+        ]
+      },
+      "show": {
+        "resource": [
+          "item"
+        ],
+        "operation": [
+          "update"
+        ]
+      }
+    }
+  }
+]', '[
+  {
+    "operation": "create",
+    "name": "Create",
+    "description": "Create a container"
+  },
+  {
+    "operation": "delete",
+    "name": "Delete",
+    "description": "Delete a container"
+  },
+  {
+    "operation": "get",
+    "name": "Get",
+    "description": "Retrieve a container"
+  },
+  {
+    "operation": "getAll",
+    "name": "Get Many",
+    "description": "Retrieve a list of containers"
+  }
+]', '[
+  {
+    "name": "microsoftAzureCosmosDbSharedKeyApi",
+    "required": true
+  }
+]', '[
+  "main"
+]', NULL, 1759383152);

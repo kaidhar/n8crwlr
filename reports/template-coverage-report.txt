@@ -1,0 +1,55 @@
+════════════════════════════════════════════════════════════════════════════════
+  TEMPLATE COVERAGE BY NODE TYPE - ANALYSIS REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+📊 SUMMARY STATISTICS
+────────────────────────────────────────────────────────────────────────────────
+Total Nodes:                 525
+Nodes with Templates:        0 (0.0%)
+Nodes without Templates:     525 (100.0%)
+Nodes with <3 Templates:     0
+Average Templates per Node:  0.00
+
+🏆 TOP 20 NODES BY TEMPLATE COUNT
+────────────────────────────────────────────────────────────────────────────────
+Rank | Node Name                          | Type            | Count
+────────────────────────────────────────────────────────────────────────────────
+1    | Unknown                            |                 |     0
+2    | Unknown                            |                 |     0
+3    | Unknown                            |                 |     0
+4    | Unknown                            |                 |     0
+5    | Unknown                            |                 |     0
+6    | Unknown                            |                 |     0
+7    | Unknown                            |                 |     0
+8    | Unknown                            |                 |     0
+9    | Unknown                            |                 |     0
+10   | Unknown                            |                 |     0
+11   | Unknown                            |                 |     0
+12   | Unknown                            |                 |     0
+13   | Unknown                            |                 |     0
+14   | Unknown                            |                 |     0
+15   | Unknown                            |                 |     0
+16   | Unknown                            |                 |     0
+17   | Unknown                            |                 |     0
+18   | Unknown                            |                 |     0
+19   | Unknown                            |                 |     0
+20   | Unknown                            |                 |     0
+
+⚠️  NODES WITH FEW TEMPLATES (<3) - 0 nodes
+────────────────────────────────────────────────────────────────────────────────
+
+🎯 PRIORITY NODES FOR TEMPLATE CREATION
+────────────────────────────────────────────────────────────────────────────────
+These high-priority nodes have NO templates:
+
+✅ All priority nodes have templates!
+
+💡 RECOMMENDATIONS
+────────────────────────────────────────────────────────────────────────────────
+1. Create templates for priority nodes (HTTP Request, Code, Set, IF, etc.)
+2. Focus on nodes with 1-2 templates to reach minimum of 3
+3. Consider AI node templates for popular LangChain nodes
+4. Add trigger node examples for common automation patterns
+5. Target: Increase coverage from 0.0% to >75%
+
+════════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,187 @@
+{
+  "name": "Parent-Child Data Processing Pattern",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "start-node",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.example.com/users",
+        "options": {}
+      },
+      "id": "fetch-users",
+      "name": "Fetch Users",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "{{ $parameter.processingWorkflowId }}",
+        "mode": "each",
+        "waitForSubWorkflow": true,
+        "options": {
+          "onError": "continueRegularOutput"
+        }
+      },
+      "id": "process-each-user",
+      "name": "Process Each User (Sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "notes": "Calls a sub-workflow to process each user individually.\n\nMode: 'each' - Executes once per input item\nwaitForSubWorkflow: true - Waits for results\n\nSub-workflow should:\n1. Validate user data\n2. Enrich with additional info\n3. Transform to target format"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.success }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "check-success",
+      "name": "Check Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "insert",
+        "table": "processed_users",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $json.userId }}",
+            "processed_data": "={{ $json.result }}",
+            "processed_at": "={{ $now }}"
+          }
+        }
+      },
+      "id": "store-success",
+      "name": "Store Successful Results",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1050, 200]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": "{{ $parameter.errorLogSheetId }}",
+        "sheetName": "Errors",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now }}",
+            "user_id": "={{ $json.userId }}",
+            "error": "={{ $json.error }}",
+            "original_data": "={{ JSON.stringify($json) }}"
+          }
+        }
+      },
+      "id": "log-errors",
+      "name": "Log Errors to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1050, 400]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Fetch Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Users": {
+      "main": [
+        [
+          {
+            "node": "Process Each User (Sub-workflow)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Each User (Sub-workflow)": {
+      "main": [
+        [
+          {
+            "node": "Check Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Success": {
+      "main": [
+        [
+          {
+            "node": "Store Successful Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Errors to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "subworkflow-pattern",
+      "name": "Sub-workflow Pattern"
+    },
+    {
+      "id": "data-processing",
+      "name": "Data Processing"
+    }
+  ],
+  "meta": {
+    "templateId": "parent-child-data-processing",
+    "description": "Demonstrates parent-child data processing using sub-workflows. Parent workflow fetches data and calls a sub-workflow to process each item individually.",
+    "category": "data_processing",
+    "complexity": "medium",
+    "use_cases": [
+      "Batch data processing",
+      "User data enrichment",
+      "Multi-step transformations"
+    ],
+    "key_features": [
+      "Execute Workflow node in 'each' mode",
+      "Error handling with conditional routing",
+      "Results stored in database",
+      "Errors logged separately"
+    ],
+    "required_services": ["postgres", "googleSheets"],
+    "estimated_setup_minutes": 20,
+    "target_audience": ["developers", "data engineers"]
+  }
+}

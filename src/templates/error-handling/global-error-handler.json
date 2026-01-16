@@ -1,0 +1,165 @@
+{
+  "name": "Global Error Handler with Logging and Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "catchErrors",
+        "respondWithOptions": {
+          "respondWith": "text",
+          "response": "=An error occurred: {{ $json.error.message }}"
+        }
+      },
+      "id": "error-trigger-1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "notes": "Catches all workflow errors globally. This runs whenever any workflow execution fails."
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "error_message",
+              "value": "={{ $json.error.message }}"
+            },
+            {
+              "name": "error_stack",
+              "value": "={{ $json.error.stack }}"
+            },
+            {
+              "name": "workflow_name",
+              "value": "={{ $workflow.name }}"
+            },
+            {
+              "name": "workflow_id",
+              "value": "={{ $workflow.id }}"
+            },
+            {
+              "name": "execution_id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "execution_mode",
+              "value": "={{ $execution.mode }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "node_name",
+              "value": "={{ $json.error.node?.name || 'unknown' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-error-context",
+      "name": "Format Error Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [460, 300],
+      "notes": "Extracts and formats error details with workflow context for logging and notifications."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=INSERT INTO error_logs (timestamp, workflow_id, workflow_name, execution_id, error_message, error_stack, node_name, execution_mode)\nVALUES ('{{ $json.timestamp }}', '{{ $json.workflow_id }}', '{{ $json.workflow_name }}', '{{ $json.execution_id }}', '{{ $json.error_message }}', '{{ $json.error_stack }}', '{{ $json.node_name }}', '{{ $json.execution_mode }}')",
+        "options": {}
+      },
+      "id": "postgres-log",
+      "name": "Log to Database",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [680, 180],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Persists error to database for historical analysis and debugging.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "filePath": "=/tmp/n8n-errors-{{ $now.format('yyyy-MM-dd') }}.log",
+        "append": true,
+        "data": "={{ $now.toISO() }} | {{ $json.workflow_name }} | {{ $json.node_name }} | {{ $json.error_message }}\n"
+      },
+      "id": "write-log-file",
+      "name": "Write to Log File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "notes": "Writes error to daily log file as backup logging mechanism.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "channel": "#alerts",
+        "text": "=🚨 *Workflow Error Alert*\n\n*Workflow:* {{ $json.workflow_name }}\n*Node:* {{ $json.node_name }}\n*Error:* {{ $json.error_message }}\n*Execution ID:* {{ $json.execution_id }}\n*Time:* {{ $json.timestamp }}",
+        "otherOptions": {}
+      },
+      "id": "slack-notify",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [680, 420],
+      "credentials": {
+        "slackApi": {
+          "id": "2",
+          "name": "Slack account"
+        }
+      },
+      "notes": "Sends immediate notification to Slack channel for team awareness.",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Context": {
+      "main": [
+        [
+          {
+            "node": "Log to Database",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Write to Log File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "id": "global-error-handler",
+  "meta": {
+    "instanceId": "error-handling-templates"
+  },
+  "tags": []
+}

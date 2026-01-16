@@ -1,0 +1,15 @@
+# Temporary Worker for importing large nodes to D1
+name = "n8n-mcp-importer"
+main = "worker-importer.ts"
+compatibility_date = "2024-01-01"
+
+account_id = "8f34cf8a436b3ec8aac4b0a6f24f3936"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "n8n-mcp-db"
+database_id = "dad71bf4-65f2-46b3-8ec5-5e9165475982"
+
+# This worker is temporary and can be deleted after import
+# To deploy: wrangler deploy --config wrangler.importer.toml
+# To delete: wrangler delete n8n-mcp-importer

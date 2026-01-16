@@ -1,0 +1,181 @@
+{
+  "name": "Error Handling with Sub-workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300],
+      "webhookId": "error-handler-demo"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.apiUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{ $json.payload }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "api-call",
+      "name": "API Call (May Fail)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 300],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": "{{ $parameter.errorHandlerWorkflowId }}",
+        "mode": "once",
+        "waitForSubWorkflow": true,
+        "options": {}
+      },
+      "id": "error-handler-subworkflow",
+      "name": "Error Handler Sub-workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 400],
+      "notes": "Called when the API call fails.\n\nSub-workflow responsibilities:\n1. Parse and categorize the error\n2. Determine if retry is possible\n3. Send appropriate notifications\n4. Log to error tracking system\n5. Update monitoring dashboard"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare success response\nconst result = {\n  status: 'success',\n  data: $input.item.json,\n  timestamp: new Date().toISOString(),\n  processingTime: Date.now() - new Date($input.item.json.startTime).getTime()\n};\n\nreturn { json: result };"
+      },
+      "id": "format-success",
+      "name": "Format Success Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "id": "respond-success",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [850, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 500,
+        "responseBody": "={{ { status: 'error', message: 'Processing failed', errorId: $json.errorId, retryable: $json.retryable } }}"
+      },
+      "id": "respond-error",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [850, 400]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "API Call (May Fail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Call (May Fail)": {
+      "main": [
+        [
+          {
+            "node": "Format Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ],
+      "error": [
+        [
+          {
+            "node": "Error Handler Sub-workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Handler Sub-workflow": {
+      "main": [
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Success Response": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "subworkflow-pattern",
+      "name": "Sub-workflow Pattern"
+    },
+    {
+      "id": "error-handling",
+      "name": "Error Handling"
+    }
+  ],
+  "meta": {
+    "templateId": "error-handling-subworkflow",
+    "description": "Demonstrates centralized error handling using a dedicated sub-workflow. When operations fail, a specialized sub-workflow handles logging, notifications, and recovery.",
+    "category": "error_handling",
+    "complexity": "medium",
+    "use_cases": [
+      "Centralized error management",
+      "API failure handling",
+      "Error notification systems",
+      "Retry logic coordination"
+    ],
+    "key_features": [
+      "Error output routing to sub-workflow",
+      "Retry logic with exponential backoff",
+      "Separate success and error paths",
+      "Webhook response handling"
+    ],
+    "required_services": ["webhook"],
+    "estimated_setup_minutes": 25,
+    "target_audience": ["developers", "devops"]
+  }
+}

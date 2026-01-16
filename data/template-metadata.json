@@ -1,0 +1,1941 @@
+{
+  "get_api_data": {
+    "difficulty": "intermediate",
+    "category": "HTTP/API",
+    "subcategory": "Data Retrieval",
+    "tags": [
+      "httpRequest",
+      "api",
+      "get"
+    ],
+    "useCases": [
+      "Fetching data from external APIs"
+    ],
+    "prerequisites": [
+      "API credentials or authentication token"
+    ],
+    "relatedTemplates": [
+      "post_json_request",
+      "call_api_with_auth",
+      "api_call_with_retry",
+      "modern_error_handling_patterns",
+      "http_put_request"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "post_json_request": {
+    "difficulty": "advanced",
+    "category": "HTTP/API",
+    "subcategory": "Data Submission",
+    "tags": [
+      "httpRequest",
+      "api",
+      "post"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "get_api_data",
+      "call_api_with_auth",
+      "api_call_with_retry",
+      "modern_error_handling_patterns",
+      "http_put_request"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "call_api_with_auth": {
+    "difficulty": "advanced",
+    "category": "HTTP/API",
+    "subcategory": "Data Retrieval",
+    "tags": [
+      "httpRequest",
+      "api",
+      "get"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "API credentials or authentication token"
+    ],
+    "relatedTemplates": [
+      "get_api_data",
+      "post_json_request",
+      "api_call_with_retry",
+      "modern_error_handling_patterns",
+      "http_put_request"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "receive_webhook": {
+    "difficulty": "intermediate",
+    "category": "Webhooks",
+    "tags": [
+      "webhook"
+    ],
+    "useCases": [
+      "Receiving real-time events"
+    ],
+    "prerequisites": [
+      "Publicly accessible n8n instance (or tunnel for development)"
+    ],
+    "relatedTemplates": [
+      "webhook_with_response",
+      "webhook_with_error_handling",
+      "process_webhook_data",
+      "receive_webhook"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "webhook_with_response": {
+    "difficulty": "beginner",
+    "category": "Webhooks",
+    "tags": [
+      "webhook"
+    ],
+    "useCases": [
+      "Submitting data to external services",
+      "Receiving real-time events"
+    ],
+    "prerequisites": [
+      "Publicly accessible n8n instance (or tunnel for development)"
+    ],
+    "relatedTemplates": [
+      "receive_webhook",
+      "webhook_with_error_handling",
+      "process_webhook_data",
+      "webhook_with_response"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "process_webhook_data": {
+    "difficulty": "advanced",
+    "category": "Webhooks",
+    "tags": [
+      "code",
+      "webhook",
+      "data-processing"
+    ],
+    "useCases": [
+      "Receiving real-time events"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "receive_webhook",
+      "webhook_with_response",
+      "webhook_with_error_handling",
+      "transform_data",
+      "fault_tolerant_processing"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "query_postgres": {
+    "difficulty": "intermediate",
+    "category": "Database",
+    "subcategory": "SQL Databases",
+    "tags": [
+      "postgres",
+      "database",
+      "executeQuery"
+    ],
+    "useCases": [
+      "Database operations and data persistence"
+    ],
+    "prerequisites": [
+      "PostgreSQL database connection details"
+    ],
+    "relatedTemplates": [
+      "insert_postgres_data",
+      "database_transaction_safety",
+      "query_mysql"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "insert_postgres_data": {
+    "difficulty": "advanced",
+    "category": "Database",
+    "subcategory": "SQL Databases",
+    "tags": [
+      "postgres",
+      "insert"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "PostgreSQL database connection details"
+    ],
+    "relatedTemplates": [
+      "query_postgres",
+      "database_transaction_safety",
+      "query_mysql"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "chat_with_ai": {
+    "difficulty": "advanced",
+    "category": "AI/LangChain",
+    "tags": [
+      "openAi",
+      "communication",
+      "ai",
+      "message"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "ai_agent_workflow",
+      "multi_tool_ai_agent",
+      "ai_rate_limit_handling",
+      "chat_with_ai"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "ai_agent_workflow": {
+    "difficulty": "intermediate",
+    "category": "AI/LangChain",
+    "subcategory": "AI Integration",
+    "tags": [
+      "agent",
+      "ai"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "LangChain API key or model access"
+    ],
+    "relatedTemplates": [
+      "chat_with_ai",
+      "multi_tool_ai_agent",
+      "ai_rate_limit_handling",
+      "ai_agent_workflow"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "transform_data": {
+    "difficulty": "advanced",
+    "category": "Data Processing",
+    "tags": [
+      "code",
+      "data-processing"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "filter_data",
+      "fault_tolerant_processing",
+      "process_webhook_data",
+      "custom_ai_tool",
+      "aggregate_data"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "filter_data": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "subcategory": "Branching",
+    "tags": [
+      "if"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "fault_tolerant_processing",
+      "process_webhook_data",
+      "simple_if_condition",
+      "multiple_and_conditions"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "send_slack_message": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "subcategory": "Team Communication",
+    "tags": [
+      "slack",
+      "communication",
+      "post"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [
+      "Slack workspace and app credentials"
+    ],
+    "relatedTemplates": [
+      "send_email",
+      "send_discord_message",
+      "send_teams_message",
+      "use_slack_as_tool"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "send_email": {
+    "difficulty": "advanced",
+    "category": "Communication",
+    "subcategory": "Team Communication",
+    "tags": [
+      "emailSend",
+      "communication",
+      "ai"
+    ],
+    "useCases": [
+      "Team notifications and alerts",
+      "AI-powered automation and decision making"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_discord_message",
+      "send_teams_message",
+      "chat_with_ai",
+      "ai_agent_workflow"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "use_google_sheets_as_tool": {
+    "difficulty": "intermediate",
+    "category": "AI Tool Usage",
+    "tags": [
+      "googleSheets",
+      "ai",
+      "append"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "use_slack_as_tool",
+      "multi_tool_ai_agent",
+      "append_google_sheets",
+      "update_google_sheets",
+      "lookup_google_sheets"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "use_slack_as_tool": {
+    "difficulty": "intermediate",
+    "category": "AI Tool Usage",
+    "subcategory": "Team Communication",
+    "tags": [
+      "slack",
+      "ai",
+      "post"
+    ],
+    "useCases": [
+      "Submitting data to external services",
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [
+      "Slack workspace and app credentials"
+    ],
+    "relatedTemplates": [
+      "use_google_sheets_as_tool",
+      "multi_tool_ai_agent",
+      "send_slack_message"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "multi_tool_ai_agent": {
+    "difficulty": "intermediate",
+    "category": "AI/LangChain",
+    "subcategory": "AI Integration",
+    "tags": [
+      "agent",
+      "ai"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "LangChain API key or model access"
+    ],
+    "relatedTemplates": [
+      "chat_with_ai",
+      "ai_agent_workflow",
+      "ai_rate_limit_handling"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "api_call_with_retry": {
+    "difficulty": "intermediate",
+    "category": "HTTP/API",
+    "subcategory": "Data Retrieval",
+    "tags": [
+      "httpRequest",
+      "api",
+      "ai",
+      "get"
+    ],
+    "useCases": [
+      "AI-powered automation and decision making"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "get_api_data",
+      "post_json_request",
+      "call_api_with_auth",
+      "modern_error_handling_patterns",
+      "http_put_request"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "fault_tolerant_processing": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "code",
+      "ai",
+      "data-processing"
+    ],
+    "useCases": [
+      "Data transformation and manipulation",
+      "AI-powered automation and decision making"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "process_webhook_data",
+      "custom_ai_tool",
+      "aggregate_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "webhook_with_error_handling": {
+    "difficulty": "beginner",
+    "category": "Webhooks",
+    "tags": [
+      "webhook",
+      "data-processing",
+      "error-handling"
+    ],
+    "useCases": [
+      "Data transformation and manipulation",
+      "Error monitoring and recovery"
+    ],
+    "prerequisites": [
+      "Publicly accessible n8n instance (or tunnel for development)"
+    ],
+    "relatedTemplates": [
+      "receive_webhook",
+      "webhook_with_response",
+      "process_webhook_data"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "modern_error_handling_patterns": {
+    "difficulty": "intermediate",
+    "category": "Error Handling",
+    "subcategory": "Data Retrieval",
+    "tags": [
+      "httpRequest",
+      "error-handling",
+      "get"
+    ],
+    "useCases": [
+      "Error monitoring and recovery"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "api_call_with_retry",
+      "fault_tolerant_processing",
+      "webhook_with_error_handling",
+      "get_api_data",
+      "post_json_request"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "database_transaction_safety": {
+    "difficulty": "beginner",
+    "category": "Database",
+    "subcategory": "SQL Databases",
+    "tags": [
+      "postgres",
+      "database",
+      "error-handling",
+      "executeQuery"
+    ],
+    "useCases": [
+      "Error monitoring and recovery"
+    ],
+    "prerequisites": [
+      "PostgreSQL database connection details"
+    ],
+    "relatedTemplates": [
+      "query_postgres",
+      "insert_postgres_data",
+      "query_mysql"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "ai_rate_limit_handling": {
+    "difficulty": "intermediate",
+    "category": "AI/LangChain",
+    "tags": [
+      "openAi",
+      "api",
+      "ai",
+      "message"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "chat_with_ai",
+      "ai_agent_workflow",
+      "multi_tool_ai_agent"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "custom_ai_tool": {
+    "difficulty": "intermediate",
+    "category": "Uncategorized",
+    "tags": [
+      "code",
+      "ai"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "process_webhook_data",
+      "transform_data",
+      "fault_tolerant_processing",
+      "aggregate_data",
+      "batch_process_with_api"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "aggregate_data": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "code"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "process_webhook_data",
+      "custom_ai_tool"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "batch_process_with_api": {
+    "difficulty": "intermediate",
+    "category": "Uncategorized",
+    "tags": [
+      "code",
+      "api",
+      "data-processing"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "process_webhook_data",
+      "transform_data",
+      "fault_tolerant_processing",
+      "custom_ai_tool",
+      "aggregate_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "error_safe_transform": {
+    "difficulty": "intermediate",
+    "category": "Uncategorized",
+    "tags": [
+      "code",
+      "data-processing",
+      "error-handling"
+    ],
+    "useCases": [
+      "Error monitoring and recovery"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "process_webhook_data",
+      "transform_data",
+      "fault_tolerant_processing",
+      "custom_ai_tool",
+      "aggregate_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "async_data_processing": {
+    "difficulty": "intermediate",
+    "category": "Uncategorized",
+    "tags": [
+      "code",
+      "data-processing",
+      "error-handling"
+    ],
+    "useCases": [
+      "Error monitoring and recovery"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "process_webhook_data",
+      "transform_data",
+      "fault_tolerant_processing",
+      "custom_ai_tool",
+      "aggregate_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "python_data_analysis": {
+    "difficulty": "intermediate",
+    "category": "Uncategorized",
+    "tags": [
+      "code"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "process_webhook_data",
+      "transform_data",
+      "fault_tolerant_processing",
+      "custom_ai_tool",
+      "aggregate_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "add_fields_to_data": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "set"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "remove_fields_from_data",
+      "rename_fields"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "remove_fields_from_data": {
+    "difficulty": "beginner",
+    "category": "Data Processing",
+    "tags": [
+      "set"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "add_fields_to_data",
+      "rename_fields"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "rename_fields": {
+    "difficulty": "beginner",
+    "category": "Data Processing",
+    "tags": [
+      "set"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "add_fields_to_data",
+      "remove_fields_from_data"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "simple_if_condition": {
+    "difficulty": "intermediate",
+    "category": "Conditional Logic",
+    "subcategory": "Branching",
+    "tags": [
+      "if"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "multiple_and_conditions",
+      "multiple_or_conditions",
+      "route_by_field_value",
+      "filter_data"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "multiple_and_conditions": {
+    "difficulty": "beginner",
+    "category": "Conditional Logic",
+    "subcategory": "Branching",
+    "tags": [
+      "if"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "simple_if_condition",
+      "multiple_or_conditions",
+      "route_by_field_value",
+      "filter_data"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "multiple_or_conditions": {
+    "difficulty": "beginner",
+    "category": "Conditional Logic",
+    "subcategory": "Branching",
+    "tags": [
+      "if"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "simple_if_condition",
+      "multiple_and_conditions",
+      "route_by_field_value",
+      "filter_data"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "route_by_field_value": {
+    "difficulty": "intermediate",
+    "category": "Conditional Logic",
+    "subcategory": "Branching",
+    "tags": [
+      "switch"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "simple_if_condition",
+      "multiple_and_conditions",
+      "multiple_or_conditions"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "combine_all_inputs": {
+    "difficulty": "beginner",
+    "category": "Data Merging",
+    "subcategory": "Data Combination",
+    "tags": [
+      "merge"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "wait_for_all_inputs",
+      "join_by_key"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "wait_for_all_inputs": {
+    "difficulty": "beginner",
+    "category": "Data Merging",
+    "subcategory": "Data Combination",
+    "tags": [
+      "merge",
+      "ai",
+      "flow-control"
+    ],
+    "useCases": [
+      "AI-powered automation and decision making",
+      "Useful for parallel processing branches"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "combine_all_inputs",
+      "join_by_key",
+      "chat_with_ai",
+      "ai_agent_workflow"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "join_by_key": {
+    "difficulty": "beginner",
+    "category": "Data Merging",
+    "subcategory": "Data Combination",
+    "tags": [
+      "merge"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "combine_all_inputs",
+      "wait_for_all_inputs"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "filter_items": {
+    "difficulty": "beginner",
+    "category": "Data Processing",
+    "tags": [
+      "filter"
+    ],
+    "useCases": [
+      "Use for data filtering/cleaning"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "sort_items": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "sort"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "split_in_batches": {
+    "difficulty": "beginner",
+    "category": "Data Processing",
+    "tags": [
+      "splitInBatches",
+      "data-processing"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "loop_over_items_serial",
+      "loop_over_items_rate_limited"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "send_discord_message": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "subcategory": "Team Communication",
+    "tags": [
+      "discord",
+      "communication",
+      "send"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_email",
+      "send_teams_message"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "send_teams_message": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "tags": [
+      "microsoftTeams",
+      "communication",
+      "create"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_email",
+      "send_discord_message"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "send_sms_twilio": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "tags": [
+      "twilio",
+      "communication",
+      "send"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_email",
+      "send_discord_message",
+      "send_whatsapp_message"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "send_email_sendgrid": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "tags": [
+      "sendGrid",
+      "communication",
+      "ai",
+      "send"
+    ],
+    "useCases": [
+      "AI-powered automation and decision making"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_email",
+      "send_discord_message",
+      "chat_with_ai",
+      "ai_agent_workflow"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "upload_to_google_drive": {
+    "difficulty": "beginner",
+    "category": "Cloud Storage",
+    "tags": [
+      "googleDrive",
+      "files",
+      "upload"
+    ],
+    "useCases": [
+      "File management and storage"
+    ],
+    "prerequisites": [
+      "Google Drive API credentials"
+    ],
+    "relatedTemplates": [
+      "download_from_google_drive",
+      "upload_to_s3"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "download_from_google_drive": {
+    "difficulty": "beginner",
+    "category": "Cloud Storage",
+    "tags": [
+      "googleDrive",
+      "files",
+      "download"
+    ],
+    "useCases": [
+      "File management and storage"
+    ],
+    "prerequisites": [
+      "Google Drive API credentials"
+    ],
+    "relatedTemplates": [
+      "upload_to_google_drive",
+      "upload_to_s3"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "create_airtable_record": {
+    "difficulty": "intermediate",
+    "category": "Data Storage",
+    "tags": [
+      "airtable",
+      "ai",
+      "create"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "set_redis_key",
+      "get_redis_key",
+      "chat_with_ai",
+      "ai_agent_workflow"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "query_mysql": {
+    "difficulty": "beginner",
+    "category": "Database",
+    "tags": [
+      "mySql",
+      "executeQuery"
+    ],
+    "useCases": [
+      "Database operations and data persistence"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "query_postgres",
+      "insert_postgres_data",
+      "database_transaction_safety"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "insert_mongodb_document": {
+    "difficulty": "beginner",
+    "category": "Database",
+    "subcategory": "NoSQL Databases",
+    "tags": [
+      "mongoDb",
+      "insert"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "MongoDB connection string"
+    ],
+    "relatedTemplates": [
+      "query_postgres",
+      "insert_postgres_data",
+      "database_transaction_safety"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "set_redis_key": {
+    "difficulty": "beginner",
+    "category": "Data Storage",
+    "subcategory": "NoSQL Databases",
+    "tags": [
+      "redis",
+      "ai",
+      "set"
+    ],
+    "useCases": [
+      "AI-powered automation and decision making"
+    ],
+    "prerequisites": [
+      "Redis server connection details"
+    ],
+    "relatedTemplates": [
+      "create_airtable_record",
+      "get_redis_key"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "get_redis_key": {
+    "difficulty": "beginner",
+    "category": "Data Storage",
+    "subcategory": "NoSQL Databases",
+    "tags": [
+      "redis",
+      "get"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "Redis server connection details"
+    ],
+    "relatedTemplates": [
+      "create_airtable_record",
+      "set_redis_key"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "upload_to_s3": {
+    "difficulty": "intermediate",
+    "category": "Cloud Storage",
+    "tags": [
+      "awsS3",
+      "files",
+      "upload"
+    ],
+    "useCases": [
+      "File management and storage"
+    ],
+    "prerequisites": [
+      "AWS S3 bucket and access keys"
+    ],
+    "relatedTemplates": [
+      "upload_to_google_drive",
+      "download_from_google_drive"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "create_jira_issue": {
+    "difficulty": "intermediate",
+    "category": "Project Management",
+    "subcategory": "Project Tracking",
+    "tags": [
+      "jira",
+      "create"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "Jira instance URL and API token"
+    ],
+    "relatedTemplates": [
+      "create_asana_task",
+      "create_trello_card",
+      "create_github_issue"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "create_asana_task": {
+    "difficulty": "intermediate",
+    "category": "Project Management",
+    "subcategory": "Project Tracking",
+    "tags": [
+      "asana",
+      "create"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "create_jira_issue",
+      "create_trello_card",
+      "create_github_issue"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "create_trello_card": {
+    "difficulty": "intermediate",
+    "category": "Project Management",
+    "subcategory": "Project Tracking",
+    "tags": [
+      "trello",
+      "create"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "create_jira_issue",
+      "create_asana_task",
+      "create_github_issue"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "create_github_issue": {
+    "difficulty": "intermediate",
+    "category": "Project Management",
+    "tags": [
+      "github",
+      "create"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [
+      "GitHub personal access token"
+    ],
+    "relatedTemplates": [
+      "create_jira_issue",
+      "create_asana_task",
+      "create_trello_card"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "create_notion_page": {
+    "difficulty": "intermediate",
+    "category": "Project Management",
+    "tags": [
+      "notion",
+      "database",
+      "create"
+    ],
+    "useCases": [
+      "Database operations and data persistence"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "create_jira_issue",
+      "create_asana_task",
+      "create_trello_card"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "schedule_interval_trigger": {
+    "difficulty": "beginner",
+    "category": "Triggers",
+    "subcategory": "Time-Based",
+    "tags": [
+      "scheduleTrigger",
+      "automation"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "schedule_cron_trigger",
+      "schedule_business_hours_trigger",
+      "handle_workflow_errors"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "schedule_cron_trigger": {
+    "difficulty": "beginner",
+    "category": "Triggers",
+    "subcategory": "Time-Based",
+    "tags": [
+      "scheduleTrigger",
+      "automation"
+    ],
+    "useCases": [
+      "Automated periodic tasks"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "schedule_interval_trigger",
+      "schedule_business_hours_trigger",
+      "handle_workflow_errors"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "schedule_business_hours_trigger": {
+    "difficulty": "beginner",
+    "category": "Triggers",
+    "subcategory": "Time-Based",
+    "tags": [
+      "scheduleTrigger",
+      "automation"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "schedule_interval_trigger",
+      "schedule_cron_trigger",
+      "handle_workflow_errors"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "loop_over_items_serial": {
+    "difficulty": "intermediate",
+    "category": "Workflow Control",
+    "tags": [
+      "splitInBatches",
+      "data-processing"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "loop_over_items_rate_limited",
+      "call_sub_workflow",
+      "call_workflow_with_data",
+      "split_in_batches"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "loop_over_items_rate_limited": {
+    "difficulty": "intermediate",
+    "category": "Workflow Control",
+    "tags": [
+      "splitInBatches",
+      "data-processing"
+    ],
+    "useCases": [
+      "Use for API calls with rate limits"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "loop_over_items_serial",
+      "call_sub_workflow",
+      "call_workflow_with_data",
+      "split_in_batches"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "http_put_request": {
+    "difficulty": "intermediate",
+    "category": "HTTP/API",
+    "subcategory": "Data Update",
+    "tags": [
+      "httpRequest",
+      "put"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "get_api_data",
+      "post_json_request",
+      "call_api_with_auth",
+      "api_call_with_retry",
+      "modern_error_handling_patterns"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "http_delete_request": {
+    "difficulty": "intermediate",
+    "category": "HTTP/API",
+    "subcategory": "Data Deletion",
+    "tags": [
+      "httpRequest",
+      "delete"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "get_api_data",
+      "post_json_request",
+      "call_api_with_auth",
+      "api_call_with_retry",
+      "modern_error_handling_patterns"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "http_multipart_form": {
+    "difficulty": "intermediate",
+    "category": "HTTP/API",
+    "subcategory": "Data Submission",
+    "tags": [
+      "httpRequest",
+      "files",
+      "post"
+    ],
+    "useCases": [
+      "File management and storage"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "get_api_data",
+      "post_json_request",
+      "call_api_with_auth",
+      "api_call_with_retry",
+      "modern_error_handling_patterns"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "http_file_download": {
+    "difficulty": "intermediate",
+    "category": "HTTP/API",
+    "subcategory": "Data Retrieval",
+    "tags": [
+      "httpRequest",
+      "files",
+      "get"
+    ],
+    "useCases": [
+      "File management and storage"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "get_api_data",
+      "post_json_request",
+      "call_api_with_auth",
+      "api_call_with_retry",
+      "modern_error_handling_patterns"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "http_pagination_request": {
+    "difficulty": "intermediate",
+    "category": "HTTP/API",
+    "subcategory": "Data Retrieval",
+    "tags": [
+      "httpRequest",
+      "api",
+      "get"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "get_api_data",
+      "post_json_request",
+      "call_api_with_auth",
+      "api_call_with_retry",
+      "modern_error_handling_patterns"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "append_google_sheets": {
+    "difficulty": "intermediate",
+    "category": "Spreadsheets",
+    "tags": [
+      "googleSheets",
+      "append"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "update_google_sheets",
+      "lookup_google_sheets",
+      "upsert_google_sheets",
+      "use_google_sheets_as_tool"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "update_google_sheets": {
+    "difficulty": "intermediate",
+    "category": "Spreadsheets",
+    "tags": [
+      "googleSheets",
+      "update"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "append_google_sheets",
+      "lookup_google_sheets",
+      "upsert_google_sheets",
+      "use_google_sheets_as_tool"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "lookup_google_sheets": {
+    "difficulty": "intermediate",
+    "category": "Spreadsheets",
+    "tags": [
+      "googleSheets",
+      "lookup"
+    ],
+    "useCases": [
+      "Fetching data from external APIs"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "append_google_sheets",
+      "update_google_sheets",
+      "upsert_google_sheets",
+      "use_google_sheets_as_tool"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "upsert_google_sheets": {
+    "difficulty": "advanced",
+    "category": "Spreadsheets",
+    "tags": [
+      "googleSheets",
+      "upsert"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "append_google_sheets",
+      "update_google_sheets",
+      "lookup_google_sheets",
+      "use_google_sheets_as_tool"
+    ],
+    "estimatedTime": "20-30 min",
+    "version": "2.14.4"
+  },
+  "call_sub_workflow": {
+    "difficulty": "advanced",
+    "category": "Workflow Control",
+    "tags": [
+      "executeWorkflow"
+    ],
+    "useCases": [
+      "Use for workflow composition"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "loop_over_items_serial",
+      "loop_over_items_rate_limited",
+      "call_workflow_with_data"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "call_workflow_with_data": {
+    "difficulty": "advanced",
+    "category": "Workflow Control",
+    "tags": [
+      "executeWorkflow"
+    ],
+    "useCases": [
+      "Use for complex data transformations"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "loop_over_items_serial",
+      "loop_over_items_rate_limited",
+      "call_sub_workflow"
+    ],
+    "estimatedTime": "15-25 min",
+    "version": "2.14.4"
+  },
+  "handle_workflow_errors": {
+    "difficulty": "beginner",
+    "category": "Triggers",
+    "tags": [
+      "errorTrigger",
+      "error-handling"
+    ],
+    "useCases": [
+      "Error monitoring and recovery",
+      "Use for centralized error handling"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "schedule_interval_trigger",
+      "schedule_cron_trigger",
+      "schedule_business_hours_trigger"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "wait_for_webhook": {
+    "difficulty": "beginner",
+    "category": "Workflow Control",
+    "tags": [
+      "wait",
+      "webhook"
+    ],
+    "useCases": [
+      "Receiving real-time events",
+      "Use for human approval, external processing"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "loop_over_items_serial",
+      "loop_over_items_rate_limited",
+      "call_sub_workflow",
+      "wait_duration",
+      "receive_webhook"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "wait_duration": {
+    "difficulty": "intermediate",
+    "category": "Workflow Control",
+    "tags": [
+      "wait"
+    ],
+    "useCases": [
+      "Use for rate limiting between actions"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "loop_over_items_serial",
+      "loop_over_items_rate_limited",
+      "call_sub_workflow",
+      "wait_for_webhook",
+      "chat_with_ai"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "edit_fields_add": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "set"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "add_fields_to_data",
+      "remove_fields_from_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "edit_fields_remove": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "set"
+    ],
+    "useCases": [
+      "Useful for removing sensitive data",
+      "Use for data minimization"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "add_fields_to_data",
+      "remove_fields_from_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "edit_fields_replace": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "set"
+    ],
+    "useCases": [
+      "Use for complete data restructuring"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "add_fields_to_data",
+      "remove_fields_from_data"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "format_date_time": {
+    "difficulty": "intermediate",
+    "category": "Date & Time",
+    "tags": [
+      "dateTime",
+      "api"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "calculate_date_difference"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "calculate_date_difference": {
+    "difficulty": "intermediate",
+    "category": "Date & Time",
+    "tags": [
+      "dateTime",
+      "subtract"
+    ],
+    "useCases": [
+      "Use for date arithmetic"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "format_date_time"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "json_to_binary": {
+    "difficulty": "intermediate",
+    "category": "Binary Data",
+    "tags": [
+      "moveBinaryData",
+      "files"
+    ],
+    "useCases": [
+      "File management and storage"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "binary_to_json"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "binary_to_json": {
+    "difficulty": "beginner",
+    "category": "Binary Data",
+    "tags": [
+      "moveBinaryData",
+      "files"
+    ],
+    "useCases": [
+      "File management and storage"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "json_to_binary"
+    ],
+    "estimatedTime": "5-10 min",
+    "version": "2.14.4"
+  },
+  "split_out_items": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "itemLists",
+      "splitOutItems"
+    ],
+    "useCases": [
+      "Use for processing array responses"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "aggregate_items"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "aggregate_items": {
+    "difficulty": "intermediate",
+    "category": "Data Processing",
+    "tags": [
+      "itemLists",
+      "aggregateItems"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "transform_data",
+      "filter_data",
+      "fault_tolerant_processing",
+      "split_out_items"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "query_supabase": {
+    "difficulty": "intermediate",
+    "category": "Database",
+    "tags": [
+      "supabase",
+      "database",
+      "getAll"
+    ],
+    "useCases": [
+      "Database operations and data persistence"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "query_postgres",
+      "insert_postgres_data",
+      "database_transaction_safety"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "insert_firebase_document": {
+    "difficulty": "intermediate",
+    "category": "Database",
+    "tags": [
+      "firebaseFirestore",
+      "create"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "query_postgres",
+      "insert_postgres_data",
+      "database_transaction_safety"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "query_questdb": {
+    "difficulty": "intermediate",
+    "category": "Database",
+    "tags": [
+      "questDb",
+      "executeQuery"
+    ],
+    "useCases": [
+      "General workflow automation"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "query_postgres",
+      "insert_postgres_data",
+      "database_transaction_safety"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "send_telegram_message": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "tags": [
+      "telegram",
+      "communication",
+      "sendMessage"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_email",
+      "send_discord_message"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "send_whatsapp_message": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "tags": [
+      "twilio",
+      "communication",
+      "send"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_email",
+      "send_discord_message",
+      "send_sms_twilio"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  },
+  "send_pushover_notification": {
+    "difficulty": "intermediate",
+    "category": "Communication",
+    "tags": [
+      "pushover"
+    ],
+    "useCases": [
+      "Team notifications and alerts"
+    ],
+    "prerequisites": [],
+    "relatedTemplates": [
+      "send_slack_message",
+      "send_email",
+      "send_discord_message"
+    ],
+    "estimatedTime": "10-15 min",
+    "version": "2.14.4"
+  }
+}

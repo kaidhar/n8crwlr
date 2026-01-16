@@ -1,0 +1,380 @@
+[
+  {
+    "index": 1,
+    "node_type": "nodes-base.notion",
+    "display_name": "Notion",
+    "size_kb": 758
+  },
+  {
+    "index": 2,
+    "node_type": "nodes-base.zohoCrm",
+    "display_name": "Zoho CRM",
+    "size_kb": 360
+  },
+  {
+    "index": 3,
+    "node_type": "nodes-base.uproc",
+    "display_name": "uProc",
+    "size_kb": 272
+  },
+  {
+    "index": 4,
+    "node_type": "nodes-base.hubspot",
+    "display_name": "HubSpot",
+    "size_kb": 258
+  },
+  {
+    "index": 5,
+    "node_type": "nodes-base.microsoftOutlook",
+    "display_name": "Microsoft Outlook",
+    "size_kb": 259
+  },
+  {
+    "index": 6,
+    "node_type": "nodes-base.freshworksCrm",
+    "display_name": "Freshworks CRM",
+    "size_kb": 236
+  },
+  {
+    "index": 7,
+    "node_type": "nodes-base.theHiveProject",
+    "display_name": "TheHive 5",
+    "size_kb": 231
+  },
+  {
+    "index": 8,
+    "node_type": "nodes-base.salesforce",
+    "display_name": "Salesforce",
+    "size_kb": 206
+  },
+  {
+    "index": 9,
+    "node_type": "nodes-base.freshservice",
+    "display_name": "Freshservice",
+    "size_kb": 166
+  },
+  {
+    "index": 10,
+    "node_type": "nodes-base.activeCampaign",
+    "display_name": "ActiveCampaign",
+    "size_kb": 153
+  },
+  {
+    "index": 11,
+    "node_type": "nodes-base.quickbooks",
+    "display_name": "QuickBooks Online",
+    "size_kb": 141
+  },
+  {
+    "index": 12,
+    "node_type": "nodes-base.whatsApp",
+    "display_name": "WhatsApp Business Cloud",
+    "size_kb": 136
+  },
+  {
+    "index": 13,
+    "node_type": "nodes-base.pipedrive",
+    "display_name": "Pipedrive",
+    "size_kb": 127
+  },
+  {
+    "index": 14,
+    "node_type": "nodes-base.clickUp",
+    "display_name": "ClickUp",
+    "size_kb": 127
+  },
+  {
+    "index": 15,
+    "node_type": "nodes-base.slack",
+    "display_name": "Slack",
+    "size_kb": 125
+  },
+  {
+    "index": 16,
+    "node_type": "nodes-base.harvest",
+    "display_name": "Harvest",
+    "size_kb": 106
+  },
+  {
+    "index": 17,
+    "node_type": "nodes-base.wooCommerce",
+    "display_name": "WooCommerce",
+    "size_kb": 100
+  },
+  {
+    "index": 18,
+    "node_type": "nodes-base.onfleet",
+    "display_name": "Onfleet",
+    "size_kb": 97
+  },
+  {
+    "index": 19,
+    "node_type": "nodes-base.discord",
+    "display_name": "Discord",
+    "size_kb": 88
+  },
+  {
+    "index": 20,
+    "node_type": "nodes-base.googleDrive",
+    "display_name": "Google Drive",
+    "size_kb": 83
+  },
+  {
+    "index": 21,
+    "node_type": "nodes-base.telegram",
+    "display_name": "Telegram",
+    "size_kb": 82
+  },
+  {
+    "index": 22,
+    "node_type": "nodes-base.serviceNow",
+    "display_name": "ServiceNow",
+    "size_kb": 83
+  },
+  {
+    "index": 23,
+    "node_type": "nodes-base.theHive",
+    "display_name": "TheHive",
+    "size_kb": 81
+  },
+  {
+    "index": 24,
+    "node_type": "nodes-base.copper",
+    "display_name": "Copper",
+    "size_kb": 81
+  },
+  {
+    "index": 25,
+    "node_type": "nodes-base.invoiceNinja",
+    "display_name": "Invoice Ninja",
+    "size_kb": 80
+  },
+  {
+    "index": 26,
+    "node_type": "nodes-base.googleCalendar",
+    "display_name": "Google Calendar",
+    "size_kb": 74
+  },
+  {
+    "index": 27,
+    "node_type": "nodes-base.gmail",
+    "display_name": "Gmail",
+    "size_kb": 77
+  },
+  {
+    "index": 28,
+    "node_type": "nodes-base.airtop",
+    "display_name": "Airtop",
+    "size_kb": 77
+  },
+  {
+    "index": 29,
+    "node_type": "nodes-base.keap",
+    "display_name": "Keap",
+    "size_kb": 76
+  },
+  {
+    "index": 30,
+    "node_type": "nodes-base.googleAnalytics",
+    "display_name": "Google Analytics",
+    "size_kb": 70
+  },
+  {
+    "index": 31,
+    "node_type": "nodes-base.microsoftEntra",
+    "display_name": "Microsoft Entra ID",
+    "size_kb": 72
+  },
+  {
+    "index": 32,
+    "node_type": "nodes-base.mySql",
+    "display_name": "MySQL",
+    "size_kb": 70
+  },
+  {
+    "index": 33,
+    "node_type": "nodes-base.agileCrm",
+    "display_name": "Agile CRM",
+    "size_kb": 71
+  },
+  {
+    "index": 34,
+    "node_type": "nodes-base.microsoftTeams",
+    "display_name": "Microsoft Teams",
+    "size_kb": 71
+  },
+  {
+    "index": 35,
+    "node_type": "nodes-base.wekan",
+    "display_name": "Wekan",
+    "size_kb": 70
+  },
+  {
+    "index": 36,
+    "node_type": "nodes-base.youTube",
+    "display_name": "YouTube",
+    "size_kb": 69
+  },
+  {
+    "index": 37,
+    "node_type": "nodes-base.postgres",
+    "display_name": "Postgres",
+    "size_kb": 68
+  },
+  {
+    "index": 38,
+    "node_type": "nodes-base.monicaCrm",
+    "display_name": "Monica CRM",
+    "size_kb": 70
+  },
+  {
+    "index": 39,
+    "node_type": "nodes-base.bambooHr",
+    "display_name": "BambooHR",
+    "size_kb": 69
+  },
+  {
+    "index": 40,
+    "node_type": "nodes-base.ciscoWebex",
+    "display_name": "Webex by Cisco",
+    "size_kb": 67
+  },
+  {
+    "index": 41,
+    "node_type": "nodes-base.spotify",
+    "display_name": "Spotify",
+    "size_kb": 69
+  },
+  {
+    "index": 42,
+    "node_type": "nodes-base.trello",
+    "display_name": "Trello",
+    "size_kb": 68
+  },
+  {
+    "index": 43,
+    "node_type": "nodes-base.taiga",
+    "display_name": "Taiga",
+    "size_kb": 66
+  },
+  {
+    "index": 44,
+    "node_type": "nodes-base.wordpress",
+    "display_name": "Wordpress",
+    "size_kb": 64
+  },
+  {
+    "index": 45,
+    "node_type": "nodes-base.jira",
+    "display_name": "Jira Software",
+    "size_kb": 64
+  },
+  {
+    "index": 46,
+    "node_type": "nodes-base.highLevel",
+    "display_name": "HighLevel",
+    "size_kb": 62
+  },
+  {
+    "index": 47,
+    "node_type": "nodes-base.mautic",
+    "display_name": "Mautic",
+    "size_kb": 62
+  },
+  {
+    "index": 48,
+    "node_type": "nodes-base.misp",
+    "display_name": "MISP",
+    "size_kb": 61
+  },
+  {
+    "index": 49,
+    "node_type": "nodes-base.googleSheets",
+    "display_name": "Google Sheets",
+    "size_kb": 61
+  },
+  {
+    "index": 50,
+    "node_type": "nodes-base.sentryIo",
+    "display_name": "Sentry.io",
+    "size_kb": 60
+  },
+  {
+    "index": 51,
+    "node_type": "nodes-base.actionNetwork",
+    "display_name": "Action Network",
+    "size_kb": 59
+  },
+  {
+    "index": 52,
+    "node_type": "nodes-base.magento2",
+    "display_name": "Magento 2",
+    "size_kb": 58
+  },
+  {
+    "index": 53,
+    "node_type": "nodes-base.twist",
+    "display_name": "Twist",
+    "size_kb": 57
+  },
+  {
+    "index": 54,
+    "node_type": "nodes-base.gSuiteAdmin",
+    "display_name": "Google Workspace Admin",
+    "size_kb": 56
+  },
+  {
+    "index": 55,
+    "node_type": "nodes-base.microsoftExcel",
+    "display_name": "Microsoft Excel 365",
+    "size_kb": 57
+  },
+  {
+    "index": 56,
+    "node_type": "nodes-base.zendesk",
+    "display_name": "Zendesk",
+    "size_kb": 56
+  },
+  {
+    "index": 57,
+    "node_type": "nodes-base.todoist",
+    "display_name": "Todoist",
+    "size_kb": 57
+  },
+  {
+    "index": 58,
+    "node_type": "nodes-langchain.openAi",
+    "display_name": "OpenAI",
+    "size_kb": 56
+  },
+  {
+    "index": 59,
+    "node_type": "nodes-base.salesmate",
+    "display_name": "Salesmate",
+    "size_kb": 55
+  },
+  {
+    "index": 60,
+    "node_type": "nodes-base.shopify",
+    "display_name": "Shopify",
+    "size_kb": 53
+  },
+  {
+    "index": 61,
+    "node_type": "nodes-base.stripe",
+    "display_name": "Stripe",
+    "size_kb": 52
+  },
+  {
+    "index": 62,
+    "node_type": "nodes-base.xero",
+    "display_name": "Xero",
+    "size_kb": 51
+  },
+  {
+    "index": 63,
+    "node_type": "nodes-base.convertToFile",
+    "display_name": "Convert to File",
+    "size_kb": 52
+  }
+]

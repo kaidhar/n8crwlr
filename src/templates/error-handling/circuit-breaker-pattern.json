@@ -1,0 +1,511 @@
+{
+  "name": "Circuit Breaker Pattern with Auto-Recovery",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300],
+      "notes": "Periodic trigger for circuit breaker checks. Adjust interval as needed."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT state, failure_count, last_failure_time, last_success_time,\n       EXTRACT(EPOCH FROM (NOW() - last_failure_time)) as seconds_since_failure\nFROM circuit_breaker_state\nWHERE service_name = 'external_api'\nLIMIT 1",
+        "options": {}
+      },
+      "id": "get-circuit-state",
+      "name": "Get Circuit State",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [460, 300],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Retrieves current circuit breaker state from database.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-1",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "condition-2",
+              "leftValue": "={{ $json.seconds_since_failure }}",
+              "rightValue": "60",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-circuit-state",
+      "name": "Circuit Open & Timeout Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300],
+      "notes": "Checks if circuit is open and enough time passed for health check (60s cooldown)."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-1",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "closed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-closed",
+      "name": "Circuit Closed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 180],
+      "notes": "Routes to normal API call if circuit is closed."
+    },
+    {
+      "parameters": {
+        "url": "https://api.external-service.com/health",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 3000
+        }
+      },
+      "id": "health-check",
+      "name": "Health Check (Half-Open)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [900, 80],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7",
+          "name": "External API Key"
+        }
+      },
+      "notes": "Performs health check when circuit is half-open.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://api.external-service.com/data",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "api-call",
+      "name": "Normal API Call",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1120, 280],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7",
+          "name": "External API Key"
+        }
+      },
+      "notes": "Normal API call when circuit is closed.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-health-result",
+      "name": "Health Check Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1120, 80],
+      "notes": "Checks if health check succeeded or failed."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-api-result",
+      "name": "API Call Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1340, 280],
+      "notes": "Checks if normal API call succeeded or failed."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE circuit_breaker_state\nSET state = 'closed',\n    failure_count = 0,\n    last_success_time = NOW()\nWHERE service_name = 'external_api'",
+        "options": {}
+      },
+      "id": "close-circuit",
+      "name": "Close Circuit (Success)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1340, -20],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Closes circuit after successful health check."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE circuit_breaker_state\nSET state = 'open',\n    last_failure_time = NOW()\nWHERE service_name = 'external_api'",
+        "options": {}
+      },
+      "id": "keep-circuit-open",
+      "name": "Keep Circuit Open (Failed)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1340, 180],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Keeps circuit open if health check fails."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=UPDATE circuit_breaker_state\nSET failure_count = failure_count + 1,\n    last_failure_time = NOW(),\n    state = CASE \n      WHEN failure_count + 1 >= 5 THEN 'open'\n      ELSE state\n    END\nWHERE service_name = 'external_api'\nRETURNING state, failure_count",
+        "options": {}
+      },
+      "id": "increment-failures",
+      "name": "Increment Failures (Open if >= 5)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1560, 380],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Increments failure count. Opens circuit at 5 failures."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE circuit_breaker_state\nSET failure_count = 0,\n    last_success_time = NOW()\nWHERE service_name = 'external_api'",
+        "options": {}
+      },
+      "id": "reset-failures",
+      "name": "Reset Failures (Success)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1560, 180],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Resets failure count after successful call."
+    },
+    {
+      "parameters": {
+        "channel": "#circuit-breaker-alerts",
+        "text": "=⚡ *Circuit Breaker Status Change*\n\n*Service:* external_api\n*Previous State:* {{ $json.previous_state }}\n*New State:* {{ $json.new_state }}\n*Failure Count:* {{ $json.failure_count }}\n*Action:* {{ $json.action }}\n*Time:* {{ $now.toISO() }}",
+        "otherOptions": {}
+      },
+      "id": "notify-state-change",
+      "name": "Notify State Change",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1780, 200],
+      "credentials": {
+        "slackApi": {
+          "id": "2",
+          "name": "Slack account"
+        }
+      },
+      "notes": "Notifies team of circuit breaker state changes."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-1",
+              "name": "circuit_state",
+              "value": "open",
+              "type": "string"
+            },
+            {
+              "id": "assignment-2",
+              "name": "message",
+              "value": "Circuit breaker is open. Service unavailable.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "circuit-open-response",
+      "name": "Circuit Open Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [900, 420],
+      "notes": "Returns circuit open status when API is unavailable."
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Circuit State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Circuit State": {
+      "main": [
+        [
+          {
+            "node": "Circuit Open & Timeout Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Circuit Open & Timeout Passed?": {
+      "main": [
+        [
+          {
+            "node": "Health Check (Half-Open)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Circuit Closed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Circuit Closed?": {
+      "main": [
+        [
+          {
+            "node": "Normal API Call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Circuit Open Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health Check (Half-Open)": {
+      "main": [
+        [
+          {
+            "node": "Health Check Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normal API Call": {
+      "main": [
+        [
+          {
+            "node": "API Call Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health Check Failed?": {
+      "main": [
+        [
+          {
+            "node": "Keep Circuit Open (Failed)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Close Circuit (Success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Call Failed?": {
+      "main": [
+        [
+          {
+            "node": "Increment Failures (Open if >= 5)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reset Failures (Success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close Circuit (Success)": {
+      "main": [
+        [
+          {
+            "node": "Notify State Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Circuit Open (Failed)": {
+      "main": [
+        [
+          {
+            "node": "Notify State Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Failures (Open if >= 5)": {
+      "main": [
+        [
+          {
+            "node": "Notify State Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset Failures (Success)": {
+      "main": [
+        [
+          {
+            "node": "Notify State Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "id": "circuit-breaker-pattern",
+  "meta": {
+    "instanceId": "error-handling-templates"
+  },
+  "tags": []
+}

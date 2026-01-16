@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(echo:*)",
+      "Bash(NODE_DB_PATH=./data/nodes.db npx tsx scripts/analyze-node-template-coverage.ts)",
+      "Bash(NODE_DB_PATH=./data/nodes.db npx tsx src/scripts/fetch-templates.ts)",
+      "Bash(NODE_DB_PATH=./data/nodes.db npx tsx src/scripts/import-workflow-dumps.ts)",
+      "Bash(NODE_DB_PATH=./data/nodes.db npx tsx src/scripts/import-workflow-dumps.ts ./data/workflows-dump)",
+      "Bash(export NODE_DB_PATH=./data/nodes.db)",
+      "Bash(export NODE_DB_PATH=\"./data/n8n-nodes.db\")",
+      "Bash(git add:*)",
+      "Read(//home/dhark/**)",
+      "Bash(xargs cat:*)",
+      "Bash(mcp call:*)",
+      "Bash(npm run build:*)",
+      "Bash(node:*)",
+      "Bash(wrangler d1 execute:*)",
+      "Bash(curl -s -X POST http://localhost:8787/mcp -H \"Content-Type: application/json\" -H \"Authorization: Bearer test-token\" -d '{\"\"\"\"jsonrpc\"\"\"\":\"\"\"\"2.0\"\"\"\",\"\"\"\"id\"\"\"\":5,\"\"\"\"method\"\"\"\":\"\"\"\"tools/call\"\"\"\",\"\"\"\"params\"\"\"\":{\"\"\"\"name\"\"\"\":\"\"\"\"get_node_info\"\"\"\",\"\"\"\"arguments\"\"\"\":{\"\"\"\"nodeType\"\"\"\":\"\"\"\"nodes-base.slack\"\"\"\"}}}')",
+      "Bash(curl:*)",
+      "Bash(wrangler secret:*)",
+      "Bash(printf \"Sweety-1990\")",
+      "WebFetch(domain:github.blog)",
+      "Read(//mnt/c/Users/dhark/Documents/GitHub/sprouts-mcp/**)",
+      "WebFetch(domain:docs.n8n.io)",
+      "WebSearch",
+      "Bash(git log:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(chmod:*)",
+      "Bash(cat:*)",
+      "Read(//mnt/c/Users/dhark/Pictures/Screenshots/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,249 @@
+-- Node Data Import for Cloudflare D1 (Part 312/525)
+-- Generated: 2025-10-03T05:06:10.832Z
+-- Nodes 312-312 of 525
+
+INSERT OR REPLACE INTO nodes (node_type, package_name, display_name, description, category, development_style, is_ai_tool, is_ai_agent, ai_node_type, is_trigger, is_webhook, is_versioned, version, documentation, properties_schema, operations, credentials_required, outputs, output_names, updated_at) VALUES ('nodes-base.rabbitmqTrigger', 'n8n-nodes-base', 'RabbitMQ Trigger', 'Listens to RabbitMQ messages', 'trigger', 'programmatic', 0, 0, NULL, 1, 0, 0, '1', NULL, '[
+  {
+    "displayName": "Queue / Topic",
+    "name": "queue",
+    "type": "string",
+    "default": "",
+    "description": "The name of the queue to read from"
+  },
+  {
+    "displayName": "Options",
+    "name": "options",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "Arguments",
+        "name": "arguments",
+        "placeholder": "Add Argument",
+        "description": "Arguments to add",
+        "type": "fixedCollection",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "default": {},
+        "options": [
+          {
+            "name": "argument",
+            "displayName": "Argument",
+            "values": [
+              {
+                "displayName": "Key",
+                "name": "key",
+                "type": "string",
+                "default": ""
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Assert Exchange",
+        "name": "assertExchange",
+        "type": "boolean",
+        "default": true,
+        "description": "Whether to assert the exchange exists before sending"
+      },
+      {
+        "displayName": "Assert Queue",
+        "name": "assertQueue",
+        "type": "boolean",
+        "default": true,
+        "description": "Whether to assert the queue exists before sending"
+      },
+      {
+        "displayName": "Auto Delete Queue",
+        "name": "autoDelete",
+        "type": "boolean",
+        "default": false,
+        "description": "Whether the queue will be deleted when the number of consumers drops to zero"
+      },
+      {
+        "displayName": "Binding",
+        "name": "binding",
+        "placeholder": "Add Binding",
+        "description": "Add binding to queu",
+        "type": "fixedCollection",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "default": {},
+        "options": [
+          {
+            "name": "bindings",
+            "displayName": "Binding",
+            "values": [
+              {
+                "displayName": "Exchange",
+                "name": "exchange",
+                "type": "string",
+                "default": "",
+                "placeholder": "exchange"
+              },
+              {
+                "displayName": "RoutingKey",
+                "name": "routingKey",
+                "type": "string",
+                "default": "",
+                "placeholder": "routing-key"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "Content Is Binary",
+        "name": "contentIsBinary",
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to save the content as binary"
+      },
+      {
+        "displayName": "Delete From Queue When",
+        "name": "acknowledge",
+        "type": "options",
+        "options": [
+          {
+            "name": "Execution Finishes",
+            "value": "executionFinishes",
+            "description": "After the workflow execution finished. No matter if the execution was successful or not."
+          },
+          {
+            "name": "Execution Finishes Successfully",
+            "value": "executionFinishesSuccessfully",
+            "description": "After the workflow execution finished successfully"
+          },
+          {
+            "name": "Immediately",
+            "value": "immediately",
+            "description": "As soon as the message got received"
+          },
+          {
+            "name": "Specified Later in Workflow",
+            "value": "laterMessageNode",
+            "description": "Using a RabbitMQ node to remove the item from the queue"
+          }
+        ],
+        "default": "immediately",
+        "description": "When to acknowledge the message"
+      },
+      {
+        "displayName": "Durable",
+        "name": "durable",
+        "type": "boolean",
+        "default": true,
+        "description": "Whether the queue will survive broker restarts"
+      },
+      {
+        "displayName": "Exclusive",
+        "name": "exclusive",
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to scope the queue to the connection"
+      },
+      {
+        "displayName": "Headers",
+        "name": "headers",
+        "placeholder": "Add Header",
+        "description": "Headers to add",
+        "type": "fixedCollection",
+        "typeOptions": {
+          "multipleValues": true
+        },
+        "default": {},
+        "options": [
+          {
+            "name": "header",
+            "displayName": "Header",
+            "values": [
+              {
+                "displayName": "Key",
+                "name": "key",
+                "type": "string",
+                "default": ""
+              },
+              {
+                "displayName": "Value",
+                "name": "value",
+                "type": "string",
+                "default": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "displayName": "JSON Parse Body",
+        "name": "jsonParseBody",
+        "type": "boolean",
+        "displayOptions": {
+          "hide": {
+            "contentIsBinary": [
+              true
+            ]
+          }
+        },
+        "default": false,
+        "description": "Whether to parse the body to an object"
+      },
+      {
+        "displayName": "Only Content",
+        "name": "onlyContent",
+        "type": "boolean",
+        "displayOptions": {
+          "hide": {
+            "contentIsBinary": [
+              true
+            ]
+          }
+        },
+        "default": false,
+        "description": "Whether to return only the content property"
+      },
+      {
+        "displayName": "Parallel Message Processing Limit",
+        "name": "parallelMessages",
+        "type": "number",
+        "default": -1,
+        "displayOptions": {
+          "hide": {
+            "acknowledge": [
+              "immediately"
+            ]
+          }
+        },
+        "description": "Max number of executions at a time. Use -1 for no limit."
+      }
+    ]
+  },
+  {
+    "displayName": "To delete an item from the queue, insert a RabbitMQ node later in the workflow and use the ''Delete from queue'' operation",
+    "name": "laterMessageNode",
+    "type": "notice",
+    "default": "",
+    "displayOptions": {
+      "show": {
+        "/options.acknowledge": [
+          "laterMessageNode"
+        ]
+      }
+    }
+  }
+]', '[]', '[
+  {
+    "name": "rabbitmq",
+    "required": true
+  }
+]', '[
+  "main"
+]', NULL, 1759383154);

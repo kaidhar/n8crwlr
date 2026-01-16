@@ -1,0 +1,309 @@
+{
+  "name": "Conversational AI Agent with Memory",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat-memory",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 400],
+      "webhookId": "chat-memory-webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "user-message",
+              "name": "userMessage",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "session-id",
+              "name": "sessionId",
+              "value": "={{ $json.body.sessionId || 'default-session' }}",
+              "type": "string"
+            },
+            {
+              "id": "user-id",
+              "name": "userId",
+              "value": "={{ $json.body.userId || 'anonymous' }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "extract-input",
+      "name": "Extract Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=SELECT role, content FROM conversation_history WHERE session_id = '{{ $json.sessionId }}' ORDER BY created_at DESC LIMIT 10",
+        "options": {}
+      },
+      "id": "load-history",
+      "name": "Load Conversation History",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [680, 400],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "Postgres"
+        }
+      },
+      "notes": "Loads last 10 messages from conversation history. Replace with your database."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build conversation history for context\nconst history = $input.all();\nconst messages = [];\n\n// Reverse to get chronological order\nhistory.reverse();\n\n// Add historical messages\nfor (const msg of history) {\n  messages.push({\n    role: msg.json.role,\n    content: msg.json.content\n  });\n}\n\n// Add current user message\nmessages.push({\n  role: 'user',\n  content: $('Extract Input').item.json.userMessage\n});\n\nreturn {\n  json: {\n    messages,\n    sessionId: $('Extract Input').item.json.sessionId,\n    userId: $('Extract Input').item.json.userId,\n    historyCount: history.length\n  }\n};"
+      },
+      "id": "build-context",
+      "name": "Build Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {
+          "temperature": 0.8,
+          "maxTokens": 800,
+          "systemMessage": "You are a helpful, friendly assistant. Maintain context from the conversation history."
+        }
+      },
+      "id": "openai-chat",
+      "name": "OpenAI Chat",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [1120, 400],
+      "credentials": {
+        "openAiApi": {
+          "id": "1",
+          "name": "OpenAI API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assistant-response",
+              "name": "assistantMessage",
+              "value": "={{ $json.message.content }}",
+              "type": "string"
+            },
+            {
+              "id": "session",
+              "name": "sessionId",
+              "value": "={{ $('Build Context').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "user",
+              "name": "userId",
+              "value": "={{ $('Build Context').item.json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "user-msg",
+              "name": "userMessage",
+              "value": "={{ $('Extract Input').item.json.userMessage }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "prepare-save",
+      "name": "Prepare for Save",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [1340, 400]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=INSERT INTO conversation_history (session_id, user_id, role, content, created_at) VALUES \n('{{ $json.sessionId }}', '{{ $json.userId }}', 'user', '{{ $json.userMessage }}', NOW()),\n('{{ $json.sessionId }}', '{{ $json.userId }}', 'assistant', '{{ $json.assistantMessage }}', NOW())",
+        "options": {}
+      },
+      "id": "save-history",
+      "name": "Save to History",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [1560, 400],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "Postgres"
+        }
+      },
+      "notes": "Saves both user message and assistant response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"response\": $('Prepare for Save').item.json.assistantMessage, \"sessionId\": $('Prepare for Save').item.json.sessionId } }}"
+      },
+      "id": "respond-to-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1780, 400]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Input": {
+      "main": [
+        [
+          {
+            "node": "Load Conversation History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Conversation History": {
+      "main": [
+        [
+          {
+            "node": "Build Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Context": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat": {
+      "main": [
+        [
+          {
+            "node": "Prepare for Save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare for Save": {
+      "main": [
+        [
+          {
+            "node": "Save to History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to History": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "ai-agent",
+      "name": "AI Agent"
+    },
+    {
+      "id": "memory",
+      "name": "Memory"
+    },
+    {
+      "id": "conversation",
+      "name": "Conversation"
+    }
+  ],
+  "meta": {
+    "templateId": "conversational-agent-memory",
+    "description": "AI chat agent with persistent conversation memory stored in PostgreSQL. Maintains context across multiple interactions using session IDs.",
+    "category": "ai",
+    "complexity": "moderate",
+    "use_cases": [
+      "Multi-turn customer support",
+      "Personal AI assistant",
+      "Contextual chatbot",
+      "Interview or survey bot",
+      "Educational tutor"
+    ],
+    "key_features": [
+      "Persistent conversation history",
+      "Session-based context",
+      "Multi-user support",
+      "Last 10 messages context window",
+      "Automatic history saving"
+    ],
+    "required_services": ["openai", "postgres"],
+    "estimated_setup_minutes": 25,
+    "target_audience": ["developers", "product managers"],
+    "configuration_notes": [
+      "Create conversation_history table in PostgreSQL",
+      "Table schema: (session_id, user_id, role, content, created_at)",
+      "Adjust LIMIT in Load History for longer/shorter context",
+      "Replace Postgres with your database (MySQL, MongoDB, etc.)",
+      "Consider adding message pruning for old conversations",
+      "Add user authentication for production use"
+    ],
+    "database_setup": [
+      "CREATE TABLE conversation_history (",
+      "  id SERIAL PRIMARY KEY,",
+      "  session_id VARCHAR(255) NOT NULL,",
+      "  user_id VARCHAR(255) NOT NULL,",
+      "  role VARCHAR(20) NOT NULL,",
+      "  content TEXT NOT NULL,",
+      "  created_at TIMESTAMP DEFAULT NOW()",
+      ");"
+    ]
+  }
+}

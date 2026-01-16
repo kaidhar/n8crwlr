@@ -1,0 +1,1798 @@
+-- Node Data Import for Cloudflare D1 (Part 91/525)
+-- Generated: 2025-10-03T05:06:09.403Z
+-- Nodes 91-91 of 525
+
+INSERT OR REPLACE INTO nodes (node_type, package_name, display_name, description, category, development_style, is_ai_tool, is_ai_agent, ai_node_type, is_trigger, is_webhook, is_versioned, version, documentation, properties_schema, operations, credentials_required, outputs, output_names, updated_at) VALUES ('nodes-base.editImage', 'n8n-nodes-base', 'Edit Image', 'Edits an image like blur, resize or adding border and text', 'transform', 'programmatic', 1, 0, NULL, 0, 0, 0, '1', NULL, '[
+  {
+    "displayName": "Operation",
+    "name": "operation",
+    "type": "options",
+    "default": "border",
+    "options": [
+      {
+        "name": "Blur",
+        "value": "blur",
+        "description": "Adds a blur to the image and so makes it less sharp",
+        "action": "Blur Image"
+      },
+      {
+        "name": "Border",
+        "value": "border",
+        "description": "Adds a border to the image",
+        "action": "Border Image"
+      },
+      {
+        "name": "Composite",
+        "value": "composite",
+        "description": "Composite image on top of another one",
+        "action": "Composite Image"
+      },
+      {
+        "name": "Create",
+        "value": "create",
+        "description": "Create a new image",
+        "action": "Create Image"
+      },
+      {
+        "name": "Crop",
+        "value": "crop",
+        "description": "Crops the image",
+        "action": "Crop Image"
+      },
+      {
+        "name": "Draw",
+        "value": "draw",
+        "description": "Draw on image",
+        "action": "Draw Image"
+      },
+      {
+        "name": "Get Information",
+        "value": "information",
+        "description": "Returns image information like resolution"
+      },
+      {
+        "name": "Multi Step",
+        "value": "multiStep",
+        "description": "Perform multiple operations"
+      },
+      {
+        "name": "Resize",
+        "value": "resize",
+        "description": "Change the size of image",
+        "action": "Resize Image"
+      },
+      {
+        "name": "Rotate",
+        "value": "rotate",
+        "description": "Rotate image",
+        "action": "Rotate Image"
+      },
+      {
+        "name": "Shear",
+        "value": "shear",
+        "description": "Shear image along the X or Y axis",
+        "action": "Shear Image"
+      },
+      {
+        "name": "Text",
+        "value": "text",
+        "description": "Adds text to image",
+        "action": "Apply Text to Image"
+      },
+      {
+        "name": "Transparent",
+        "value": "transparent",
+        "description": "Make a color in image transparent",
+        "action": "Add Transparency to Image"
+      }
+    ],
+    "noDataExpression": true
+  },
+  {
+    "displayName": "Property Name",
+    "name": "dataPropertyName",
+    "type": "string",
+    "default": "data",
+    "description": "Name of the binary property in which the image data can be found"
+  },
+  {
+    "displayName": "Operations",
+    "name": "operations",
+    "type": "fixedCollection",
+    "default": {},
+    "description": "The operations to perform",
+    "options": [
+      {
+        "name": "operations",
+        "displayName": "Operations",
+        "values": [
+          {
+            "displayName": "Operation",
+            "name": "operation",
+            "type": "options",
+            "noDataExpression": true,
+            "options": [
+              {
+                "name": "Blur",
+                "value": "blur",
+                "description": "Adds a blur to the image and so makes it less sharp",
+                "action": "Blur Image"
+              },
+              {
+                "name": "Border",
+                "value": "border",
+                "description": "Adds a border to the image",
+                "action": "Border Image"
+              },
+              {
+                "name": "Composite",
+                "value": "composite",
+                "description": "Composite image on top of another one",
+                "action": "Composite Image"
+              },
+              {
+                "name": "Create",
+                "value": "create",
+                "description": "Create a new image",
+                "action": "Create Image"
+              },
+              {
+                "name": "Crop",
+                "value": "crop",
+                "description": "Crops the image",
+                "action": "Crop Image"
+              },
+              {
+                "name": "Draw",
+                "value": "draw",
+                "description": "Draw on image",
+                "action": "Draw Image"
+              },
+              {
+                "name": "Rotate",
+                "value": "rotate",
+                "description": "Rotate image",
+                "action": "Rotate Image"
+              },
+              {
+                "name": "Resize",
+                "value": "resize",
+                "description": "Change the size of image",
+                "action": "Resize Image"
+              },
+              {
+                "name": "Shear",
+                "value": "shear",
+                "description": "Shear image along the X or Y axis",
+                "action": "Shear Image"
+              },
+              {
+                "name": "Text",
+                "value": "text",
+                "description": "Adds text to image",
+                "action": "Apply Text to Image"
+              },
+              {
+                "name": "Transparent",
+                "value": "transparent",
+                "description": "Make a color in image transparent",
+                "action": "Add Transparency to Image"
+              }
+            ],
+            "default": ""
+          },
+          {
+            "displayName": "Background Color",
+            "name": "backgroundColor",
+            "type": "color",
+            "default": "#ffffff00",
+            "typeOptions": {
+              "showAlpha": true
+            },
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "create"
+                ]
+              }
+            },
+            "description": "The background color of the image to create"
+          },
+          {
+            "displayName": "Image Width",
+            "name": "width",
+            "type": "number",
+            "default": 50,
+            "typeOptions": {
+              "minValue": 1
+            },
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "create"
+                ]
+              }
+            },
+            "description": "The width of the image to create"
+          },
+          {
+            "displayName": "Image Height",
+            "name": "height",
+            "type": "number",
+            "default": 50,
+            "typeOptions": {
+              "minValue": 1
+            },
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "create"
+                ]
+              }
+            },
+            "description": "The height of the image to create"
+          },
+          {
+            "displayName": "Primitive",
+            "name": "primitive",
+            "type": "options",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "draw"
+                ]
+              }
+            },
+            "options": [
+              {
+                "name": "Circle",
+                "value": "circle"
+              },
+              {
+                "name": "Line",
+                "value": "line"
+              },
+              {
+                "name": "Rectangle",
+                "value": "rectangle"
+              }
+            ],
+            "default": "rectangle",
+            "description": "The primitive to draw"
+          },
+          {
+            "displayName": "Color",
+            "name": "color",
+            "type": "color",
+            "default": "#ff000000",
+            "typeOptions": {
+              "showAlpha": true
+            },
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "draw"
+                ]
+              }
+            },
+            "description": "The color of the primitive to draw"
+          },
+          {
+            "displayName": "Start Position X",
+            "name": "startPositionX",
+            "type": "number",
+            "default": 50,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "draw"
+                ],
+                "primitive": [
+                  "circle",
+                  "line",
+                  "rectangle"
+                ]
+              }
+            },
+            "description": "X (horizontal) start position of the primitive"
+          },
+          {
+            "displayName": "Start Position Y",
+            "name": "startPositionY",
+            "type": "number",
+            "default": 50,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "draw"
+                ],
+                "primitive": [
+                  "circle",
+                  "line",
+                  "rectangle"
+                ]
+              }
+            },
+            "description": "Y (horizontal) start position of the primitive"
+          },
+          {
+            "displayName": "End Position X",
+            "name": "endPositionX",
+            "type": "number",
+            "default": 250,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "draw"
+                ],
+                "primitive": [
+                  "circle",
+                  "line",
+                  "rectangle"
+                ]
+              }
+            },
+            "description": "X (horizontal) end position of the primitive"
+          },
+          {
+            "displayName": "End Position Y",
+            "name": "endPositionY",
+            "type": "number",
+            "default": 250,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "draw"
+                ],
+                "primitive": [
+                  "circle",
+                  "line",
+                  "rectangle"
+                ]
+              }
+            },
+            "description": "Y (horizontal) end position of the primitive"
+          },
+          {
+            "displayName": "Corner Radius",
+            "name": "cornerRadius",
+            "type": "number",
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "draw"
+                ],
+                "primitive": [
+                  "rectangle"
+                ]
+              }
+            },
+            "description": "The radius of the corner to create round corners"
+          },
+          {
+            "displayName": "Text",
+            "name": "text",
+            "typeOptions": {
+              "rows": 5
+            },
+            "type": "string",
+            "default": "",
+            "placeholder": "Text to render",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "text"
+                ]
+              }
+            },
+            "description": "Text to write on the image"
+          },
+          {
+            "displayName": "Font Size",
+            "name": "fontSize",
+            "type": "number",
+            "default": 18,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "text"
+                ]
+              }
+            },
+            "description": "Size of the text"
+          },
+          {
+            "displayName": "Font Color",
+            "name": "fontColor",
+            "type": "color",
+            "default": "#000000",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "text"
+                ]
+              }
+            },
+            "description": "Color of the text"
+          },
+          {
+            "displayName": "Position X",
+            "name": "positionX",
+            "type": "number",
+            "default": 50,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "text"
+                ]
+              }
+            },
+            "description": "X (horizontal) position of the text"
+          },
+          {
+            "displayName": "Position Y",
+            "name": "positionY",
+            "type": "number",
+            "default": 50,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "text"
+                ]
+              }
+            },
+            "description": "Y (vertical) position of the text"
+          },
+          {
+            "displayName": "Max Line Length",
+            "name": "lineLength",
+            "type": "number",
+            "typeOptions": {
+              "minValue": 1
+            },
+            "default": 80,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "text"
+                ]
+              }
+            },
+            "description": "Max amount of characters in a line before a line-break should get added"
+          },
+          {
+            "displayName": "Blur",
+            "name": "blur",
+            "type": "number",
+            "typeOptions": {
+              "minValue": 0,
+              "maxValue": 1000
+            },
+            "default": 5,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "blur"
+                ]
+              }
+            },
+            "description": "How strong the blur should be"
+          },
+          {
+            "displayName": "Sigma",
+            "name": "sigma",
+            "type": "number",
+            "typeOptions": {
+              "minValue": 0,
+              "maxValue": 1000
+            },
+            "default": 2,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "blur"
+                ]
+              }
+            },
+            "description": "The sigma of the blur"
+          },
+          {
+            "displayName": "Border Width",
+            "name": "borderWidth",
+            "type": "number",
+            "default": 10,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "border"
+                ]
+              }
+            },
+            "description": "The width of the border"
+          },
+          {
+            "displayName": "Border Height",
+            "name": "borderHeight",
+            "type": "number",
+            "default": 10,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "border"
+                ]
+              }
+            },
+            "description": "The height of the border"
+          },
+          {
+            "displayName": "Border Color",
+            "name": "borderColor",
+            "type": "color",
+            "default": "#000000",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "border"
+                ]
+              }
+            },
+            "description": "Color of the border"
+          },
+          {
+            "displayName": "Composite Image Property",
+            "name": "dataPropertyNameComposite",
+            "type": "string",
+            "default": "",
+            "placeholder": "data2",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "composite"
+                ]
+              }
+            },
+            "description": "The name of the binary property which contains the data of the image to composite on top of image which is found in Property Name"
+          },
+          {
+            "displayName": "Operator",
+            "name": "operator",
+            "type": "options",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "composite"
+                ]
+              }
+            },
+            "options": [
+              {
+                "name": "Add",
+                "value": "Add"
+              },
+              {
+                "name": "Atop",
+                "value": "Atop"
+              },
+              {
+                "name": "Bumpmap",
+                "value": "Bumpmap"
+              },
+              {
+                "name": "Copy",
+                "value": "Copy"
+              },
+              {
+                "name": "Copy Black",
+                "value": "CopyBlack"
+              },
+              {
+                "name": "Copy Blue",
+                "value": "CopyBlue"
+              },
+              {
+                "name": "Copy Cyan",
+                "value": "CopyCyan"
+              },
+              {
+                "name": "Copy Green",
+                "value": "CopyGreen"
+              },
+              {
+                "name": "Copy Magenta",
+                "value": "CopyMagenta"
+              },
+              {
+                "name": "Copy Opacity",
+                "value": "CopyOpacity"
+              },
+              {
+                "name": "Copy Red",
+                "value": "CopyRed"
+              },
+              {
+                "name": "Copy Yellow",
+                "value": "CopyYellow"
+              },
+              {
+                "name": "Difference",
+                "value": "Difference"
+              },
+              {
+                "name": "Divide",
+                "value": "Divide"
+              },
+              {
+                "name": "In",
+                "value": "In"
+              },
+              {
+                "name": "Minus",
+                "value": "Minus"
+              },
+              {
+                "name": "Multiply",
+                "value": "Multiply"
+              },
+              {
+                "name": "Out",
+                "value": "Out"
+              },
+              {
+                "name": "Over",
+                "value": "Over"
+              },
+              {
+                "name": "Plus",
+                "value": "Plus"
+              },
+              {
+                "name": "Subtract",
+                "value": "Subtract"
+              },
+              {
+                "name": "Xor",
+                "value": "Xor"
+              }
+            ],
+            "default": "Over",
+            "description": "The operator to use to combine the images"
+          },
+          {
+            "displayName": "Position X",
+            "name": "positionX",
+            "type": "number",
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "composite"
+                ]
+              }
+            },
+            "description": "X (horizontal) position of composite image"
+          },
+          {
+            "displayName": "Position Y",
+            "name": "positionY",
+            "type": "number",
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "composite"
+                ]
+              }
+            },
+            "description": "Y (vertical) position of composite image"
+          },
+          {
+            "displayName": "Width",
+            "name": "width",
+            "type": "number",
+            "default": 500,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "crop"
+                ]
+              }
+            },
+            "description": "Crop width"
+          },
+          {
+            "displayName": "Height",
+            "name": "height",
+            "type": "number",
+            "default": 500,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "crop"
+                ]
+              }
+            },
+            "description": "Crop height"
+          },
+          {
+            "displayName": "Position X",
+            "name": "positionX",
+            "type": "number",
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "crop"
+                ]
+              }
+            },
+            "description": "X (horizontal) position to crop from"
+          },
+          {
+            "displayName": "Position Y",
+            "name": "positionY",
+            "type": "number",
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "crop"
+                ]
+              }
+            },
+            "description": "Y (vertical) position to crop from"
+          },
+          {
+            "displayName": "Width",
+            "name": "width",
+            "type": "number",
+            "default": 500,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "resize"
+                ]
+              }
+            },
+            "description": "New width of the image"
+          },
+          {
+            "displayName": "Height",
+            "name": "height",
+            "type": "number",
+            "default": 500,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "resize"
+                ]
+              }
+            },
+            "description": "New height of the image"
+          },
+          {
+            "displayName": "Option",
+            "name": "resizeOption",
+            "type": "options",
+            "options": [
+              {
+                "name": "Ignore Aspect Ratio",
+                "value": "ignoreAspectRatio",
+                "description": "Ignore aspect ratio and resize exactly to specified values"
+              },
+              {
+                "name": "Maximum Area",
+                "value": "maximumArea",
+                "description": "Specified values are maximum area"
+              },
+              {
+                "name": "Minimum Area",
+                "value": "minimumArea",
+                "description": "Specified values are minimum area"
+              },
+              {
+                "name": "Only if Larger",
+                "value": "onlyIfLarger",
+                "description": "Resize only if image is larger than width or height"
+              },
+              {
+                "name": "Only if Smaller",
+                "value": "onlyIfSmaller",
+                "description": "Resize only if image is smaller than width or height"
+              },
+              {
+                "name": "Percent",
+                "value": "percent",
+                "description": "Width and height are specified in percents"
+              }
+            ],
+            "default": "maximumArea",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "resize"
+                ]
+              }
+            },
+            "description": "How to resize the image"
+          },
+          {
+            "displayName": "Rotate",
+            "name": "rotate",
+            "type": "number",
+            "typeOptions": {
+              "minValue": -360,
+              "maxValue": 360
+            },
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "rotate"
+                ]
+              }
+            },
+            "description": "How much the image should be rotated"
+          },
+          {
+            "displayName": "Background Color",
+            "name": "backgroundColor",
+            "type": "color",
+            "default": "#ffffffff",
+            "typeOptions": {
+              "showAlpha": true
+            },
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "rotate"
+                ]
+              }
+            },
+            "description": "The color to use for the background when image gets rotated by anything which is not a multiple of 90"
+          },
+          {
+            "displayName": "Degrees X",
+            "name": "degreesX",
+            "type": "number",
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "shear"
+                ]
+              }
+            },
+            "description": "X (horizontal) shear degrees"
+          },
+          {
+            "displayName": "Degrees Y",
+            "name": "degreesY",
+            "type": "number",
+            "default": 0,
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "shear"
+                ]
+              }
+            },
+            "description": "Y (vertical) shear degrees"
+          },
+          {
+            "displayName": "Color",
+            "name": "color",
+            "type": "color",
+            "default": "#ff0000",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "transparent"
+                ]
+              }
+            },
+            "description": "The color to make transparent"
+          },
+          {
+            "displayName": "Font Name or ID",
+            "name": "font",
+            "type": "options",
+            "displayOptions": {
+              "show": {
+                "operation": [
+                  "text"
+                ]
+              }
+            },
+            "typeOptions": {
+              "loadOptionsMethod": "getFonts"
+            },
+            "default": "",
+            "description": "The font to use. Defaults to Arial. Choose from the list, or specify an ID using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>."
+          }
+        ]
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "multiStep"
+        ]
+      }
+    },
+    "typeOptions": {
+      "multipleValues": true,
+      "sortable": true
+    }
+  },
+  {
+    "displayName": "Background Color",
+    "name": "backgroundColor",
+    "type": "color",
+    "default": "#ffffff00",
+    "description": "The background color of the image to create",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "create"
+        ]
+      }
+    },
+    "typeOptions": {
+      "showAlpha": true
+    }
+  },
+  {
+    "displayName": "Image Width",
+    "name": "width",
+    "type": "number",
+    "default": 50,
+    "description": "The width of the image to create",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "create"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Image Height",
+    "name": "height",
+    "type": "number",
+    "default": 50,
+    "description": "The height of the image to create",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "create"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Primitive",
+    "name": "primitive",
+    "type": "options",
+    "default": "rectangle",
+    "description": "The primitive to draw",
+    "options": [
+      {
+        "name": "Circle",
+        "value": "circle"
+      },
+      {
+        "name": "Line",
+        "value": "line"
+      },
+      {
+        "name": "Rectangle",
+        "value": "rectangle"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "draw"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Color",
+    "name": "color",
+    "type": "color",
+    "default": "#ff000000",
+    "description": "The color of the primitive to draw",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "draw"
+        ]
+      }
+    },
+    "typeOptions": {
+      "showAlpha": true
+    }
+  },
+  {
+    "displayName": "Start Position X",
+    "name": "startPositionX",
+    "type": "number",
+    "default": 50,
+    "description": "X (horizontal) start position of the primitive",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "draw"
+        ],
+        "primitive": [
+          "circle",
+          "line",
+          "rectangle"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Start Position Y",
+    "name": "startPositionY",
+    "type": "number",
+    "default": 50,
+    "description": "Y (horizontal) start position of the primitive",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "draw"
+        ],
+        "primitive": [
+          "circle",
+          "line",
+          "rectangle"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "End Position X",
+    "name": "endPositionX",
+    "type": "number",
+    "default": 250,
+    "description": "X (horizontal) end position of the primitive",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "draw"
+        ],
+        "primitive": [
+          "circle",
+          "line",
+          "rectangle"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "End Position Y",
+    "name": "endPositionY",
+    "type": "number",
+    "default": 250,
+    "description": "Y (horizontal) end position of the primitive",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "draw"
+        ],
+        "primitive": [
+          "circle",
+          "line",
+          "rectangle"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Corner Radius",
+    "name": "cornerRadius",
+    "type": "number",
+    "default": 0,
+    "description": "The radius of the corner to create round corners",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "draw"
+        ],
+        "primitive": [
+          "rectangle"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Text",
+    "name": "text",
+    "type": "string",
+    "default": "",
+    "description": "Text to write on the image",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "text"
+        ]
+      }
+    },
+    "typeOptions": {
+      "rows": 5
+    }
+  },
+  {
+    "displayName": "Font Size",
+    "name": "fontSize",
+    "type": "number",
+    "default": 18,
+    "description": "Size of the text",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Font Color",
+    "name": "fontColor",
+    "type": "color",
+    "default": "#000000",
+    "description": "Color of the text",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Position X",
+    "name": "positionX",
+    "type": "number",
+    "default": 50,
+    "description": "X (horizontal) position of the text",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Position Y",
+    "name": "positionY",
+    "type": "number",
+    "default": 50,
+    "description": "Y (vertical) position of the text",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Max Line Length",
+    "name": "lineLength",
+    "type": "number",
+    "default": 80,
+    "description": "Max amount of characters in a line before a line-break should get added",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "text"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 1
+    }
+  },
+  {
+    "displayName": "Blur",
+    "name": "blur",
+    "type": "number",
+    "default": 5,
+    "description": "How strong the blur should be",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "blur"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 0,
+      "maxValue": 1000
+    }
+  },
+  {
+    "displayName": "Sigma",
+    "name": "sigma",
+    "type": "number",
+    "default": 2,
+    "description": "The sigma of the blur",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "blur"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": 0,
+      "maxValue": 1000
+    }
+  },
+  {
+    "displayName": "Border Width",
+    "name": "borderWidth",
+    "type": "number",
+    "default": 10,
+    "description": "The width of the border",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "border"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Border Height",
+    "name": "borderHeight",
+    "type": "number",
+    "default": 10,
+    "description": "The height of the border",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "border"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Border Color",
+    "name": "borderColor",
+    "type": "color",
+    "default": "#000000",
+    "description": "Color of the border",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "border"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Composite Image Property",
+    "name": "dataPropertyNameComposite",
+    "type": "string",
+    "default": "",
+    "description": "The name of the binary property which contains the data of the image to composite on top of image which is found in Property Name",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "composite"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Operator",
+    "name": "operator",
+    "type": "options",
+    "default": "Over",
+    "description": "The operator to use to combine the images",
+    "options": [
+      {
+        "name": "Add",
+        "value": "Add"
+      },
+      {
+        "name": "Atop",
+        "value": "Atop"
+      },
+      {
+        "name": "Bumpmap",
+        "value": "Bumpmap"
+      },
+      {
+        "name": "Copy",
+        "value": "Copy"
+      },
+      {
+        "name": "Copy Black",
+        "value": "CopyBlack"
+      },
+      {
+        "name": "Copy Blue",
+        "value": "CopyBlue"
+      },
+      {
+        "name": "Copy Cyan",
+        "value": "CopyCyan"
+      },
+      {
+        "name": "Copy Green",
+        "value": "CopyGreen"
+      },
+      {
+        "name": "Copy Magenta",
+        "value": "CopyMagenta"
+      },
+      {
+        "name": "Copy Opacity",
+        "value": "CopyOpacity"
+      },
+      {
+        "name": "Copy Red",
+        "value": "CopyRed"
+      },
+      {
+        "name": "Copy Yellow",
+        "value": "CopyYellow"
+      },
+      {
+        "name": "Difference",
+        "value": "Difference"
+      },
+      {
+        "name": "Divide",
+        "value": "Divide"
+      },
+      {
+        "name": "In",
+        "value": "In"
+      },
+      {
+        "name": "Minus",
+        "value": "Minus"
+      },
+      {
+        "name": "Multiply",
+        "value": "Multiply"
+      },
+      {
+        "name": "Out",
+        "value": "Out"
+      },
+      {
+        "name": "Over",
+        "value": "Over"
+      },
+      {
+        "name": "Plus",
+        "value": "Plus"
+      },
+      {
+        "name": "Subtract",
+        "value": "Subtract"
+      },
+      {
+        "name": "Xor",
+        "value": "Xor"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "composite"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Position X",
+    "name": "positionX",
+    "type": "number",
+    "default": 0,
+    "description": "X (horizontal) position of composite image",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "composite"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Position Y",
+    "name": "positionY",
+    "type": "number",
+    "default": 0,
+    "description": "Y (vertical) position of composite image",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "composite"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Width",
+    "name": "width",
+    "type": "number",
+    "default": 500,
+    "description": "Crop width",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "crop"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Height",
+    "name": "height",
+    "type": "number",
+    "default": 500,
+    "description": "Crop height",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "crop"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Position X",
+    "name": "positionX",
+    "type": "number",
+    "default": 0,
+    "description": "X (horizontal) position to crop from",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "crop"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Position Y",
+    "name": "positionY",
+    "type": "number",
+    "default": 0,
+    "description": "Y (vertical) position to crop from",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "crop"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Width",
+    "name": "width",
+    "type": "number",
+    "default": 500,
+    "description": "New width of the image",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "resize"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Height",
+    "name": "height",
+    "type": "number",
+    "default": 500,
+    "description": "New height of the image",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "resize"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Option",
+    "name": "resizeOption",
+    "type": "options",
+    "default": "maximumArea",
+    "description": "How to resize the image",
+    "options": [
+      {
+        "name": "Ignore Aspect Ratio",
+        "value": "ignoreAspectRatio",
+        "description": "Ignore aspect ratio and resize exactly to specified values"
+      },
+      {
+        "name": "Maximum Area",
+        "value": "maximumArea",
+        "description": "Specified values are maximum area"
+      },
+      {
+        "name": "Minimum Area",
+        "value": "minimumArea",
+        "description": "Specified values are minimum area"
+      },
+      {
+        "name": "Only if Larger",
+        "value": "onlyIfLarger",
+        "description": "Resize only if image is larger than width or height"
+      },
+      {
+        "name": "Only if Smaller",
+        "value": "onlyIfSmaller",
+        "description": "Resize only if image is smaller than width or height"
+      },
+      {
+        "name": "Percent",
+        "value": "percent",
+        "description": "Width and height are specified in percents"
+      }
+    ],
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "resize"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Rotate",
+    "name": "rotate",
+    "type": "number",
+    "default": 0,
+    "description": "How much the image should be rotated",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "rotate"
+        ]
+      }
+    },
+    "typeOptions": {
+      "minValue": -360,
+      "maxValue": 360
+    }
+  },
+  {
+    "displayName": "Background Color",
+    "name": "backgroundColor",
+    "type": "color",
+    "default": "#ffffffff",
+    "description": "The color to use for the background when image gets rotated by anything which is not a multiple of 90",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "rotate"
+        ]
+      }
+    },
+    "typeOptions": {
+      "showAlpha": true
+    }
+  },
+  {
+    "displayName": "Degrees X",
+    "name": "degreesX",
+    "type": "number",
+    "default": 0,
+    "description": "X (horizontal) shear degrees",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "shear"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Degrees Y",
+    "name": "degreesY",
+    "type": "number",
+    "default": 0,
+    "description": "Y (vertical) shear degrees",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "shear"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Color",
+    "name": "color",
+    "type": "color",
+    "default": "#ff0000",
+    "description": "The color to make transparent",
+    "displayOptions": {
+      "show": {
+        "operation": [
+          "transparent"
+        ]
+      }
+    }
+  },
+  {
+    "displayName": "Options",
+    "name": "options",
+    "type": "collection",
+    "default": {},
+    "options": [
+      {
+        "displayName": "File Name",
+        "name": "fileName",
+        "type": "string",
+        "default": "",
+        "description": "File name to set in binary data"
+      },
+      {
+        "displayName": "Font Name or ID",
+        "name": "font",
+        "type": "options",
+        "displayOptions": {
+          "show": {
+            "/operation": [
+              "text"
+            ]
+          }
+        },
+        "typeOptions": {
+          "loadOptionsMethod": "getFonts"
+        },
+        "default": "",
+        "description": "The font to use. Defaults to Arial. Choose from the list, or specify an ID using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>."
+      },
+      {
+        "displayName": "Format",
+        "name": "format",
+        "type": "options",
+        "options": [
+          {
+            "name": "bmp",
+            "value": "bmp"
+          },
+          {
+            "name": "gif",
+            "value": "gif"
+          },
+          {
+            "name": "jpeg",
+            "value": "jpeg"
+          },
+          {
+            "name": "png",
+            "value": "png"
+          },
+          {
+            "name": "tiff",
+            "value": "tiff"
+          },
+          {
+            "name": "WebP",
+            "value": "webp"
+          }
+        ],
+        "default": "jpeg",
+        "description": "Set the output image format"
+      },
+      {
+        "displayName": "Quality",
+        "name": "quality",
+        "type": "number",
+        "typeOptions": {
+          "minValue": 0,
+          "maxValue": 100
+        },
+        "default": 100,
+        "displayOptions": {
+          "show": {
+            "format": [
+              "jpeg",
+              "png",
+              "tiff"
+            ]
+          }
+        },
+        "description": "Sets the jpeg|png|tiff compression level from 0 to 100 (best)"
+      }
+    ],
+    "displayOptions": {
+      "hide": {
+        "operation": [
+          "information"
+        ]
+      }
+    }
+  }
+]', '[
+  {
+    "operation": "blur",
+    "name": "Blur",
+    "description": "Adds a blur to the image and so makes it less sharp"
+  },
+  {
+    "operation": "border",
+    "name": "Border",
+    "description": "Adds a border to the image"
+  },
+  {
+    "operation": "composite",
+    "name": "Composite",
+    "description": "Composite image on top of another one"
+  },
+  {
+    "operation": "create",
+    "name": "Create",
+    "description": "Create a new image"
+  },
+  {
+    "operation": "crop",
+    "name": "Crop",
+    "description": "Crops the image"
+  },
+  {
+    "operation": "draw",
+    "name": "Draw",
+    "description": "Draw on image"
+  },
+  {
+    "operation": "information",
+    "name": "Get Information",
+    "description": "Returns image information like resolution"
+  },
+  {
+    "operation": "multiStep",
+    "name": "Multi Step",
+    "description": "Perform multiple operations"
+  },
+  {
+    "operation": "resize",
+    "name": "Resize",
+    "description": "Change the size of image"
+  },
+  {
+    "operation": "rotate",
+    "name": "Rotate",
+    "description": "Rotate image"
+  },
+  {
+    "operation": "shear",
+    "name": "Shear",
+    "description": "Shear image along the X or Y axis"
+  },
+  {
+    "operation": "text",
+    "name": "Text",
+    "description": "Adds text to image"
+  },
+  {
+    "operation": "transparent",
+    "name": "Transparent",
+    "description": "Make a color in image transparent"
+  }
+]', '[]', '[
+  "main"
+]', NULL, 1759383150);

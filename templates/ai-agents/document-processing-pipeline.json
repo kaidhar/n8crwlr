@@ -1,0 +1,275 @@
+{
+  "name": "AI Document Processing Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "upload-doc",
+        "options": {
+          "binaryPropertyOutput": "data"
+        }
+      },
+      "id": "webhook-trigger",
+      "name": "Upload Document",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 400],
+      "webhookId": "doc-upload-webhook"
+    },
+    {
+      "parameters": {
+        "binaryProperty": "data",
+        "options": {
+          "encoding": "utf-8"
+        }
+      },
+      "id": "load-document",
+      "name": "Load Document",
+      "type": "n8n-nodes-langchain.documentLoader",
+      "typeVersion": 1,
+      "position": [460, 400],
+      "notes": "Loads document from uploaded binary data"
+    },
+    {
+      "parameters": {
+        "chunkSize": 1000,
+        "chunkOverlap": 200,
+        "options": {
+          "separator": "\\n\\n"
+        }
+      },
+      "id": "split-text",
+      "name": "Split into Chunks",
+      "type": "n8n-nodes-langchain.textSplitterRecursive",
+      "typeVersion": 1,
+      "position": [680, 400],
+      "notes": "Splits document into 1000-char chunks with 200-char overlap"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "generate-embeddings",
+      "name": "Generate Embeddings",
+      "type": "n8n-nodes-base.openAiEmbeddings",
+      "typeVersion": 1,
+      "position": [900, 400],
+      "credentials": {
+        "openAiApi": {
+          "id": "1",
+          "name": "OpenAI API"
+        }
+      },
+      "notes": "Generates vector embeddings for each chunk"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "options": {
+          "namespace": "documents",
+          "batchSize": 50
+        }
+      },
+      "id": "store-vectors",
+      "name": "Store in Vector DB",
+      "type": "n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [1120, 400],
+      "credentials": {
+        "pineconeApi": {
+          "id": "1",
+          "name": "Pinecone API"
+        }
+      },
+      "notes": "Stores embeddings in Pinecone vector database"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chunks",
+              "name": "chunksProcessed",
+              "value": "={{ $input.all().length }}",
+              "type": "number"
+            },
+            {
+              "id": "doc-id",
+              "name": "documentId",
+              "value": "={{ $('Upload Document').item.json.body.documentId || $now.toMillis().toString() }}",
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "value": "processed",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "format-response",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [1340, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract summary statistics\nconst chunks = $('Split into Chunks').all();\nconst totalChars = chunks.reduce((sum, chunk) => sum + chunk.json.text.length, 0);\nconst avgChunkSize = Math.round(totalChars / chunks.length);\n\nreturn {\n  json: {\n    documentId: $json.documentId,\n    status: $json.status,\n    chunksProcessed: $json.chunksProcessed,\n    totalCharacters: totalChars,\n    averageChunkSize: avgChunkSize,\n    timestamp: $now.toISO()\n  }\n};"
+      },
+      "id": "add-statistics",
+      "name": "Add Statistics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "id": "respond-to-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1780, 400]
+    }
+  ],
+  "connections": {
+    "Upload Document": {
+      "main": [
+        [
+          {
+            "node": "Load Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Document": {
+      "main": [
+        [
+          {
+            "node": "Split into Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split into Chunks": {
+      "main": [
+        [
+          {
+            "node": "Generate Embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Embeddings": {
+      "main": [
+        [
+          {
+            "node": "Store in Vector DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store in Vector DB": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Add Statistics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Statistics": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "ai-agent",
+      "name": "AI Agent"
+    },
+    {
+      "id": "document-processing",
+      "name": "Document Processing"
+    },
+    {
+      "id": "embeddings",
+      "name": "Embeddings"
+    }
+  ],
+  "meta": {
+    "templateId": "document-processing-pipeline",
+    "description": "Complete pipeline for processing documents: load, chunk, embed, and store in vector database. Perfect for building RAG systems and semantic search.",
+    "category": "ai",
+    "complexity": "advanced",
+    "use_cases": [
+      "Knowledge base ingestion",
+      "Document search system",
+      "RAG pipeline preparation",
+      "Semantic document indexing",
+      "Large document processing"
+    ],
+    "key_features": [
+      "Binary document upload",
+      "Recursive text chunking",
+      "OpenAI embeddings generation",
+      "Vector database storage",
+      "Processing statistics",
+      "Batch insertion (50 chunks)"
+    ],
+    "required_services": ["openai", "pinecone"],
+    "estimated_setup_minutes": 35,
+    "target_audience": ["developers", "data engineers", "ml engineers"],
+    "configuration_notes": [
+      "Adjust chunkSize (1000) based on model context limits",
+      "Set chunkOverlap (200) to 10-20% of chunk size",
+      "Use text-embedding-3-small for cost efficiency",
+      "Replace Pinecone with your vector store if needed",
+      "Configure namespace for organizing document sets",
+      "Add metadata extraction for better search",
+      "Consider adding document deduplication"
+    ],
+    "performance_notes": [
+      "Large documents may take several minutes to process",
+      "Batch size of 50 balances speed and reliability",
+      "Consider async processing for documents >10MB",
+      "Monitor OpenAI embedding API rate limits"
+    ]
+  }
+}

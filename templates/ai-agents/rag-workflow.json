@@ -1,0 +1,294 @@
+{
+  "name": "RAG (Retrieval Augmented Generation) Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag-query",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 400],
+      "webhookId": "rag-webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "query",
+              "name": "query",
+              "value": "={{ $json.body.query || $json.query.query }}",
+              "type": "string"
+            },
+            {
+              "id": "top-k",
+              "name": "topK",
+              "value": "={{ $json.body.topK || 5 }}",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "extract-query",
+      "name": "Extract Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "operation": "retrieve",
+        "query": "={{ $json.query }}",
+        "topK": "={{ $json.topK }}",
+        "options": {
+          "includeMetadata": true
+        }
+      },
+      "id": "vector-search",
+      "name": "Vector Store Search",
+      "type": "n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [680, 400],
+      "credentials": {
+        "pineconeApi": {
+          "id": "1",
+          "name": "Pinecone API"
+        }
+      },
+      "notes": "Searches vector store for relevant documents. Replace with your vector store (Weaviate, Qdrant, etc.)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and format retrieved documents\nconst documents = $input.all();\nconst context = documents.map((doc, idx) => {\n  return `Document ${idx + 1}:\\n${doc.json.pageContent}\\n`;\n}).join('\\n');\n\nreturn {\n  json: {\n    context,\n    query: $('Extract Query').item.json.query,\n    documentCount: documents.length\n  }\n};"
+      },
+      "id": "format-context",
+      "name": "Format Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "prompt",
+              "name": "prompt",
+              "value": "=You are a helpful assistant. Answer the user's question based on the following context. If the answer is not in the context, say so.\n\nContext:\n{{ $json.context }}\n\nUser Question: {{ $json.query }}\n\nAnswer:",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "build-prompt",
+      "name": "Build RAG Prompt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [1120, 400]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 1000
+        }
+      },
+      "id": "openai-answer",
+      "name": "Generate Answer",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [1340, 400],
+      "credentials": {
+        "openAiApi": {
+          "id": "1",
+          "name": "OpenAI API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "answer",
+              "name": "answer",
+              "value": "={{ $json.message.content }}",
+              "type": "string"
+            },
+            {
+              "id": "sources",
+              "name": "sourcesUsed",
+              "value": "={{ $('Format Context').item.json.documentCount }}",
+              "type": "number"
+            },
+            {
+              "id": "query",
+              "name": "originalQuery",
+              "value": "={{ $('Extract Query').item.json.query }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "format-response",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [1560, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"answer\": $json.answer, \"query\": $json.originalQuery, \"sourcesUsed\": $json.sourcesUsed } }}"
+      },
+      "id": "respond-to-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1780, 400]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Query": {
+      "main": [
+        [
+          {
+            "node": "Vector Store Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Search": {
+      "main": [
+        [
+          {
+            "node": "Format Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Context": {
+      "main": [
+        [
+          {
+            "node": "Build RAG Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build RAG Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Answer": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "ai-agent",
+      "name": "AI Agent"
+    },
+    {
+      "id": "rag",
+      "name": "RAG"
+    },
+    {
+      "id": "vector-search",
+      "name": "Vector Search"
+    }
+  ],
+  "meta": {
+    "templateId": "rag-workflow",
+    "description": "Retrieval Augmented Generation (RAG) workflow that combines vector search with LLM generation. Searches a vector store for relevant context and uses it to generate accurate answers.",
+    "category": "ai",
+    "complexity": "advanced",
+    "use_cases": [
+      "Knowledge base Q&A",
+      "Document search and summarization",
+      "Context-aware chatbot",
+      "Enterprise search with AI",
+      "Technical documentation assistant"
+    ],
+    "key_features": [
+      "Vector similarity search",
+      "Context-aware generation",
+      "Configurable retrieval count (topK)",
+      "Source tracking",
+      "Low temperature for accuracy"
+    ],
+    "required_services": ["openai", "pinecone"],
+    "estimated_setup_minutes": 30,
+    "target_audience": ["developers", "data engineers", "ml engineers"],
+    "configuration_notes": [
+      "Replace Pinecone with your vector store (Weaviate, Qdrant, Supabase, Chroma)",
+      "Ensure documents are already embedded and stored in vector database",
+      "Adjust topK (default 5) based on context window needs",
+      "Use lower temperature (0.2-0.5) for factual accuracy",
+      "Consider adding citation extraction from metadata",
+      "Add document reranking for better results with large topK"
+    ],
+    "prerequisites": [
+      "Vector store populated with embedded documents",
+      "OpenAI API key",
+      "Vector store credentials (Pinecone, Weaviate, etc.)"
+    ]
+  }
+}

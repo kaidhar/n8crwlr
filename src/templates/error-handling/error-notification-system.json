@@ -1,0 +1,334 @@
+{
+  "name": "Error Notification System with Smart Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "error-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Error Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [240, 300],
+      "webhookId": "error-notification-webhook",
+      "notes": "Receives error events from other workflows via webhook POST request."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-1",
+              "name": "error_severity",
+              "value": "={{ $json.body.severity || 'medium' }}",
+              "type": "string"
+            },
+            {
+              "id": "assignment-2",
+              "name": "workflow_name",
+              "value": "={{ $json.body.workflow_name || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "assignment-3",
+              "name": "error_message",
+              "value": "={{ $json.body.error_message || 'No message provided' }}",
+              "type": "string"
+            },
+            {
+              "id": "assignment-4",
+              "name": "error_details",
+              "value": "={{ $json.body.error_details || {} }}",
+              "type": "object"
+            },
+            {
+              "id": "assignment-5",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "assignment-6",
+              "name": "execution_id",
+              "value": "={{ $json.body.execution_id || 'N/A' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "parse-error-data",
+      "name": "Parse Error Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [460, 300],
+      "notes": "Extracts and normalizes error data from webhook payload."
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "formatted_message",
+              "value": "=🚨 *Error in {{ $json.workflow_name }}*\n\n*Severity:* {{ $json.error_severity.toUpperCase() }}\n*Time:* {{ $json.timestamp }}\n*Message:* {{ $json.error_message }}\n*Execution:* {{ $json.execution_id }}\n\n*Details:*\n```{{ JSON.stringify($json.error_details, null, 2) }}```"
+            },
+            {
+              "name": "email_subject",
+              "value": "=[{{ $json.error_severity.toUpperCase() }}] Error in {{ $json.workflow_name }}"
+            },
+            {
+              "name": "email_body",
+              "value": "=Error Alert\n\nSeverity: {{ $json.error_severity }}\nWorkflow: {{ $json.workflow_name }}\nTime: {{ $json.timestamp }}\nExecution ID: {{ $json.execution_id }}\n\nError Message:\n{{ $json.error_message }}\n\nDetails:\n{{ JSON.stringify($json.error_details, null, 2) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-messages",
+      "name": "Format Notification Messages",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [680, 300],
+      "notes": "Formats error information for different notification channels."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "condition-critical",
+              "leftValue": "={{ $json.error_severity }}",
+              "rightValue": "critical",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "route-by-severity",
+      "name": "Route by Severity",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [900, 300],
+      "notes": "Routes notifications based on error severity: critical, high, medium, low."
+    },
+    {
+      "parameters": {
+        "channel": "#critical-alerts",
+        "text": "={{ $json.formatted_message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": true
+        }
+      },
+      "id": "slack-critical",
+      "name": "Slack - Critical",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1120, 80],
+      "credentials": {
+        "slackApi": {
+          "id": "2",
+          "name": "Slack account"
+        }
+      },
+      "notes": "Sends to critical alerts channel for immediate attention."
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@company.com",
+        "toEmail": "oncall@company.com",
+        "subject": "={{ $json.email_subject }}",
+        "emailType": "text",
+        "message": "={{ $json.email_body }}",
+        "options": {
+          "priority": "high"
+        }
+      },
+      "id": "email-critical",
+      "name": "Email - On-Call Team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1340, 80],
+      "credentials": {
+        "smtp": {
+          "id": "4",
+          "name": "SMTP account"
+        }
+      },
+      "notes": "Sends email to on-call team for critical errors."
+    },
+    {
+      "parameters": {
+        "channel": "#errors",
+        "text": "={{ $json.formatted_message }}",
+        "otherOptions": {}
+      },
+      "id": "slack-standard",
+      "name": "Slack - Standard Errors",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1120, 280],
+      "credentials": {
+        "slackApi": {
+          "id": "2",
+          "name": "Slack account"
+        }
+      },
+      "notes": "Sends to standard errors channel for non-critical issues."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=INSERT INTO error_notifications (timestamp, severity, workflow_name, error_message, error_details, execution_id, notification_sent)\nVALUES ('{{ $json.timestamp }}', '{{ $json.error_severity }}', '{{ $json.workflow_name }}', '{{ $json.error_message }}', '{{ JSON.stringify($json.error_details) }}', '{{ $json.execution_id }}', TRUE)",
+        "options": {}
+      },
+      "id": "log-notification",
+      "name": "Log Notification",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [1340, 280],
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "PostgreSQL account"
+        }
+      },
+      "notes": "Records notification in database for audit trail.",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'success', message: 'Error notification processed', severity: $json.error_severity, timestamp: $json.timestamp } }}",
+        "options": {}
+      },
+      "id": "webhook-response",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1560, 300],
+      "notes": "Sends confirmation response back to calling workflow."
+    }
+  ],
+  "connections": {
+    "Error Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Error Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Error Data": {
+      "main": [
+        [
+          {
+            "node": "Format Notification Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Notification Messages": {
+      "main": [
+        [
+          {
+            "node": "Route by Severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Severity": {
+      "main": [
+        [
+          {
+            "node": "Slack - Critical",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack - Standard Errors",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "Slack - Critical": {
+      "main": [
+        [
+          {
+            "node": "Email - On-Call Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email - On-Call Team": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack - Standard Errors": {
+      "main": [
+        [
+          {
+            "node": "Log Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Notification": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "id": "error-notification-system",
+  "meta": {
+    "instanceId": "error-handling-templates"
+  },
+  "tags": []
+}

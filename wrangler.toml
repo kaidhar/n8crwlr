@@ -1,0 +1,77 @@
+# Cloudflare Workers Configuration for n8n-MCP
+# https://developers.cloudflare.com/workers/configuration/
+
+name = "n8n-mcp-worker"
+main = "src/worker/index.ts"
+compatibility_date = "2024-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Account ID (replace with your Cloudflare account ID)
+# Find at: https://dash.cloudflare.com/ -> Workers & Pages -> Account ID
+account_id = "8f34cf8a436b3ec8aac4b0a6f24f3936"
+
+# Workers AI binding (optional - for future AI features)
+# [ai]
+# binding = "AI"
+
+# D1 Database bindings
+# Create D1 database: wrangler d1 create n8n-mcp-db
+# Then update the database_id below
+[[d1_databases]]
+binding = "DB"
+database_name = "n8n-mcp-db"
+database_id = "dad71bf4-65f2-46b3-8ec5-5e9165475982"
+
+# KV Namespace for rate limiting (optional)
+# Create KV namespace: wrangler kv:namespace create RATE_LIMIT
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "" # Replace with your KV namespace ID
+
+# Environment variables (non-sensitive)
+[vars]
+# NODE_ENV = "production"
+
+# Secret environment variables (set with: wrangler secret put <KEY>)
+# These should be set via CLI, not in this file:
+# - MCP_API_KEY: API key for authenticating MCP requests
+# - N8N_API_URL: Optional - n8n instance URL for workflow management
+# - N8N_API_TOKEN: Optional - n8n API authentication token
+
+# Development environment
+[env.development]
+name = "n8n-mcp-worker-dev"
+vars = { }
+
+# Staging environment
+[env.staging]
+name = "n8n-mcp-worker-staging"
+vars = { }
+
+# Production environment
+[env.production]
+name = "n8n-mcp-worker"
+vars = { }
+
+# Build configuration
+[build]
+command = "npm run build"
+
+# Routes (configure after deploying)
+# Uncomment and update with your domain:
+# [[routes]]
+# pattern = "mcp.yourdomain.com/*"
+# zone_name = "yourdomain.com"
+
+# Limits and quotas (disabled for free plan)
+# [limits]
+# CPU time limit per request (milliseconds) - requires paid plan
+# cpu_ms = 500
+
+# Observability (optional)
+[observability]
+enabled = true
+
+# Tail consumers (for logging - optional)
+# [[tail_consumers]]
+# service = "my-log-consumer"
